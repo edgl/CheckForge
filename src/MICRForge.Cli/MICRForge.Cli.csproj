@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+	<OutputType>Exe</OutputType>
+	<TargetFramework>net481</TargetFramework>
+	<AssemblyName>MICRForge</AssemblyName>
+	<RootNamespace>MICRForge.Cli</RootNamespace>
+	<LangVersion>latest</LangVersion>
+  </PropertyGroup>
+  <ItemGroup>
+	<ProjectReference Include="..\MICRForge.Core\MICRForge.Core.csproj" />
+	<ProjectReference Include="..\MICRForge.Pcl\MICRForge.Pcl.csproj" />
+	<ProjectReference Include="..\MICRForge.Printers\MICRForge.Printers.csproj" />
+	<Reference Include="System.Runtime.Serialization" />
+	  <Reference Include="System.Web.Extensions" />
+  </ItemGroup>
+</Project>

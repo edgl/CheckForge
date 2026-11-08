@@ -1,0 +1,15 @@
+{
+  "id": "dev-letter",
+  "printerQueueName": null,
+  "language": "PCL5E",
+  "pageWidthMils": 8500,
+  "pageHeightMils": 11000,
+  "rasterDpi": 600,
+  "offsetXMils": 0,
+  "offsetYMils": 0,
+  "simplex": true,
+  "assetRoot": "../examples/assets",
+  "micrFontFile": null,
+  "micrProfileId": "DEVELOPMENT-ONLY",
+  "approvedForProduction": false
+}

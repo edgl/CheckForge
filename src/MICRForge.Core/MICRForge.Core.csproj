@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+	<TargetFramework>net481</TargetFramework>
+	<AssemblyName>MICRForge.Core</AssemblyName>
+	<RootNamespace>MICRForge.Core</RootNamespace>
+	<LangVersion>latest</LangVersion>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+	<TargetFramework>net481</TargetFramework>
+	<AssemblyName>MICRForge.Printers</AssemblyName>
+	<RootNamespace>MICRForge.Printers</RootNamespace>
+	<LangVersion>latest</LangVersion>
+  </PropertyGroup>
+  <ItemGroup>
+	<ProjectReference Include="..\MICRForge.Core\MICRForge.Core.csproj" />
+	<ProjectReference Include="..\MICRForge.Pcl\MICRForge.Pcl.csproj" />
+	<Reference Include="System.Drawing" />
+  </ItemGroup>
+</Project>

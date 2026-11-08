@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="src/MICRForge.Cli/MICRForge.Cli.csproj" />
+  <Project Path="src/MICRForge.Core/MICRForge.Core.csproj" />
+  <Project Path="src/MICRForge.Pcl/MICRForge.Pcl.csproj" />
+  <Project Path="src/MICRForge.Printers/MICRForge.Printers.csproj" />
+  <Project Path="tests/MICRForge.UnitTests/MICRForge.UnitTests.csproj" />
+</Solution>

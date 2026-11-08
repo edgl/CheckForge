@@ -1,0 +1,1 @@
+x:1500,y:3500,text:John Smith|x:6000,y:3500,text:$1,250.00|x:500,y:500,image:logo.png,w:1500,h:600
