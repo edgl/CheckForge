@@ -19,7 +19,16 @@ Use a new preview directory. Both documents are marked VOID. The CLI reads previ
 
 ## Windows build artifacts
 
-[GitHub Actions](https://github.com/edgl/CheckForge/actions/workflows/windows.yml) builds and tests the solution on Windows Server 2025 for pushes to `master`, pull requests to `master`, version tags starting with `v` and manual runs. Open a successful run and download the **CheckForge-Windows** artifact. Extract the EXE, configuration file, DLLs and notices together. Profiles, payment data and test tools are excluded.
+[GitHub Actions](https://github.com/edgl/CheckForge/actions/workflows/windows.yml) builds and tests the solution on Windows Server 2025 for pushes to `master`, pull requests to `master`, version tags starting with `v` and manual runs. Open a successful run and choose one ZIP from the summary or the **Artifacts** section. Version tags use the tag name. Other runs use the first 12 characters of the commit SHA.
+
+| Download | Contents |
+| --- | --- |
+| `CheckForge-Customer-<version>.zip` | Extract all files and open **START-HERE.html**. Includes the product in `bin`, sample jobs, layout JSON, blank PDF templates with reports, unapproved demo profiles, demo assets and a standalone Visual Studio project. |
+| `CheckForge-Windows-<version>.zip` | Deploy the EXE, configuration, DLLs and notices together. This archive excludes samples, fonts, profiles and tools. |
+
+To build both locally on Windows, run `./scripts/package-windows.ps1` in PowerShell 7.3+ from the repository root with a current .NET SDK (10 or later). ZIPs go to `artifacts/packages`. The script publishes into a fresh staging folder, then extracts both archives, compares their binaries, checks the guide links, previews the bundled jobs, validates PCL and runs the standalone C# demo in capture mode. It never contacts a printer.
+
+The staged **unapproved demo profiles only** use hashes of the blank templates generated on the build machine. Windows font versions can change those hashes. The fixed-PDF quick start is independent of generated layout hashes. Keep production profiles outside these packages. Review the [demo font license](examples/assets/micr-encoding/!license.txt) before redistribution. It restricts charging for distribution, including as part of a bundle.
 
 To run the PCL rendering test locally, set `GHOSTPCL_PATH` to the full path of `gpcl6win64.exe`. The workflow verifies and installs GhostPCL for that test only. PDF tests use an isolated capture transport. A passing build does not qualify a physical printer.
 

@@ -37,19 +37,35 @@ jobs:
       - name: Test PDF and PCL output
         run: dotnet test tests/MICRForge.UnitTests -c Release --no-build
 
-      - name: Publish the Windows executable
-        run: dotnet publish src/MICRForge.Cli -c Release --no-build -o artifacts/windows-release
+      - name: Build and verify both ZIPs
+        env:
+          PACKAGE_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || github.sha }}
+        run: |
+          if ($env:GITHUB_REF_TYPE -ne 'tag') { $env:PACKAGE_VERSION = $env:PACKAGE_VERSION.Substring(0, 12) }
+          ./scripts/package-windows.ps1 -NoBuild -Version $env:PACKAGE_VERSION
 
-      - name: Verify the published executable can generate a blank form
-        run: ./artifacts/windows-release/MICRForge.exe --generate-template examples/layout-bottom.json --output-dir artifacts/smoke
-
-      - name: Upload Windows binaries and notices
+      - name: Upload Windows product
+        id: product
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: CheckForge-Windows-${{ github.ref_type == 'tag' && github.ref_name || github.sha }}
+          path: artifacts/packages/CheckForge-Windows-*.zip
+          archive: false
           if-no-files-found: error
-          path: |
-            artifacts/windows-release/MICRForge.exe
-            artifacts/windows-release/MICRForge.exe.config
-            artifacts/windows-release/*.dll
-            artifacts/windows-release/THIRD-PARTY-NOTICES.txt
+
+      - name: Upload customer kit
+        id: customer
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          path: artifacts/packages/CheckForge-Customer-*.zip
+          archive: false
+          if-no-files-found: error
+
+      - name: Link verified downloads
+        run: |
+          @"
+          ## CheckForge for Windows
+          | Download | Contents |
+          | --- | --- |
+          | [Customer kit](${{ steps.customer.outputs.artifact-url }}) | Product plus examples, templates, Visual Studio solution and START-HERE.html |
+          | [Windows product](${{ steps.product.outputs.artifact-url }}) | EXE, configuration, DLLs and notices |
+          "@ >> $env:GITHUB_STEP_SUMMARY
