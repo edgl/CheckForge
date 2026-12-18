@@ -8,6 +8,8 @@ namespace MICRForge.Pdf
     {
         public string TemplatePdfPath { get; set; }
         public string TemplatePdfBase64 { get; set; }
+        public string TemplateLayoutPath { get; set; }
+        public TemplateDefinition TemplateLayout { get; set; }
         public string CheckPrinter { get; set; }
         public string CopyPrinter { get; set; }
         public bool PrintEnabled { get; set; } = true;
@@ -41,12 +43,13 @@ namespace MICRForge.Pdf
 
         internal void Validate(bool templateRequired)
         {
-            if (!templateRequired && (!string.IsNullOrWhiteSpace(TemplatePdfPath) || !string.IsNullOrWhiteSpace(TemplatePdfBase64)))
-                throw new ArgumentException("A streamed template cannot be combined with a template path or base64 template.");
-            if (templateRequired && string.IsNullOrWhiteSpace(TemplatePdfPath) && string.IsNullOrWhiteSpace(TemplatePdfBase64))
-                throw new ArgumentException("A PDF template path or base64 template is required.", nameof(TemplatePdfPath));
-            if (!string.IsNullOrWhiteSpace(TemplatePdfPath) && !string.IsNullOrWhiteSpace(TemplatePdfBase64))
-                throw new ArgumentException("Specify either a PDF template path or base64 template, not both.");
+            int supplied = (TemplatePdfPath == null ? 0 : 1) + (TemplatePdfBase64 == null ? 0 : 1)
+                + (TemplateLayoutPath == null ? 0 : 1) + (TemplateLayout == null ? 0 : 1);
+            if (supplied != (templateRequired ? 1 : 0) ||
+                TemplatePdfPath != null && string.IsNullOrWhiteSpace(TemplatePdfPath) ||
+                TemplateLayoutPath != null && string.IsNullOrWhiteSpace(TemplateLayoutPath) ||
+                TemplatePdfBase64 != null && string.IsNullOrWhiteSpace(TemplatePdfBase64))
+                throw new ArgumentException("Supply exactly one PDF or layout source, including any streamed PDF.");
             ValidateCopyCount(CopyCount);
             if (PrintEnabled && PrintCheck && string.IsNullOrWhiteSpace(CheckPrinter))
                 throw new ArgumentException("The check printer is required.", nameof(CheckPrinter));
@@ -76,8 +79,19 @@ namespace MICRForge.Pdf
                 throw new ArgumentException("Combined merge field values must be no larger than 5 MB.", nameof(MergeFields));
         }
 
-        internal byte[] ReadTemplate()
+        internal string ConfigAssetsDirectory { get; set; }
+
+        internal bool SameTemplate(CheckPrintJobRequest other) =>
+            other != null && TemplatePdfPath == other.TemplatePdfPath && TemplatePdfBase64 == other.TemplatePdfBase64 &&
+            TemplateLayoutPath == other.TemplateLayoutPath && TemplateLayout == other.TemplateLayout &&
+            ConfigAssetsDirectory == other.ConfigAssetsDirectory;
+
+        internal byte[] ReadTemplate(string assetsDirectory)
         {
+            if (TemplateLayout != null)
+                return PdfTemplateGenerator.Generate(TemplateLayout, ConfigAssetsDirectory ?? assetsDirectory).Pdf;
+            if (TemplateLayoutPath != null)
+                return PdfTemplateGenerator.GenerateFile(TemplateLayoutPath).Pdf;
             if (!string.IsNullOrWhiteSpace(TemplatePdfBase64))
             {
                 try
@@ -91,7 +105,7 @@ namespace MICRForge.Pdf
             }
 
             var file = new FileInfo(TemplatePdfPath);
-            if (!file.Exists || file.Length <= 0 || file.Length > PdfBoxPdfTemplateFiller.MaximumTemplateBytes)
+            if (!file.Exists || file.Length <= 0 || file.Length > PdfLimits.MaximumTemplateBytes)
                 throw new InvalidDataException("The PDF template must exist and be no larger than 20 MB.");
             return File.ReadAllBytes(file.FullName);
         }

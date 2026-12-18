@@ -286,13 +286,13 @@ namespace MICRForge.UnitTests
         public void RejectsMissingPrinterBeforeRunningFormFillerOrPrinting()
         {
             var transport = new FakePdfPrintTransport();
-            var runner = new FakePdfBoxProcessRunner();
-            var service = new CheckPrintJobService(new PdfBoxPdfTemplateFiller(runner), transport, new FakeAuditStore());
+            var service = CreateService(transport, new FakeAuditStore());
+            var template = new MemoryStream(AcroFormPdfFixture.Create());
             var request = Request("invalid-job");
             request.CheckPrinter = " ";
 
-            Assert.Throws<ArgumentException>(() => service.Print(new MemoryStream(AcroFormPdfFixture.Create()), request));
-            Assert.Empty(runner.Calls);
+            Assert.Throws<ArgumentException>(() => service.Print(template, request));
+            Assert.Equal(0, template.Position);
             Assert.Empty(transport.Calls);
         }
 
@@ -300,21 +300,21 @@ namespace MICRForge.UnitTests
         public void RejectsTooManyMergeFieldsBeforeFillingOrPrinting()
         {
             var transport = new FakePdfPrintTransport();
-            var runner = new FakePdfBoxProcessRunner();
-            var service = new CheckPrintJobService(new PdfBoxPdfTemplateFiller(runner), transport, new FakeAuditStore());
+            var service = CreateService(transport, new FakeAuditStore());
+            var template = new MemoryStream(AcroFormPdfFixture.Create());
             var request = Request("too-many-fields");
             request.MergeFields = new Dictionary<string, string>();
             for (var index = 0; index < 1001; index++)
                 request.MergeFields.Add("Field" + index, "value");
 
-            Assert.Throws<ArgumentException>(() => service.Print(new MemoryStream(AcroFormPdfFixture.Create()), request));
-            Assert.Empty(runner.Calls);
+            Assert.Throws<ArgumentException>(() => service.Print(template, request));
+            Assert.Equal(0, template.Position);
             Assert.Empty(transport.Calls);
         }
 
         private static CheckPrintJobService CreateService(FakePdfPrintTransport transport, IPrintAuditStore audit)
         {
-            return new CheckPrintJobService(new PdfBoxPdfTemplateFiller(new FakePdfBoxProcessRunner()), transport, audit);
+            return new CheckPrintJobService(new ManagedPdfTemplateFiller(), transport, audit);
         }
 
         private static CheckPrintJobRequest Request(string jobId)

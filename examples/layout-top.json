@@ -1,0 +1,161 @@
+{
+  "Units": "twips",
+  "Check": {
+    "Top": 0,
+    "Height": 5040
+  },
+  "Defaults": {
+    "Font": "Arial",
+    "FontSize": 11
+  },
+  "Images": {
+    "CompanyLogo": {
+      "File": "assets/logo.png",
+      "XY": [720, 360],
+      "Width": 2160,
+      "Height": 900,
+      "Fit": "Contain"
+    }
+  },
+  "Labels": {
+    "PAYMENT VOUCHER": {
+      "XY": [720, 5740],
+      "FontSize": 17,
+      "Bold": true,
+      "Color": "#175544"
+    },
+    "REMITTANCE ADVICE": {
+      "XY": [8100, 5760],
+      "FontSize": 10,
+      "Bold": true
+    },
+    "SUPPLIER": {
+      "XY": [720, 6500],
+      "FontSize": 9,
+      "Bold": true
+    },
+    "INVOICE NUMBER": {
+      "XY": [5340, 6500],
+      "FontSize": 9,
+      "Bold": true
+    },
+    "PAYMENT": {
+      "XY": [8940, 6500],
+      "FontSize": 9,
+      "Bold": true
+    },
+    "Detach this voucher before depositing the check.": {
+      "XY": [720, 7880],
+      "FontSize": 10,
+      "Italic": true
+    },
+    "SYNTHETIC DATA ONLY  /  NO PAYMENT VALUE": {
+      "XY": [720, 8400],
+      "FontSize": 10,
+      "Color": "#A33522",
+      "Bold": true
+    },
+    "NORTHWIND DEMO": {
+      "XY": [3080, 380],
+      "FontSize": 15,
+      "Bold": true,
+      "Color": "#175544"
+    },
+    "VOID - DEMO ONLY": {
+      "XY": [3080, 840],
+      "FontSize": 10,
+      "Bold": true,
+      "Color": "#A33522"
+    },
+    "DATE": {
+      "XY": [6920, 300],
+      "FontSize": 9,
+      "Bold": true
+    },
+    "CHECK NO.": {
+      "XY": [9400, 300],
+      "FontSize": 9,
+      "Bold": true
+    },
+    "PAY TO THE ORDER OF": {
+      "XY": [720, 1440],
+      "FontSize": 9,
+      "Bold": true
+    },
+    "AMOUNT": {
+      "XY": [9000, 1440],
+      "FontSize": 9,
+      "Bold": true
+    },
+    "MEMO": {
+      "XY": [720, 3060],
+      "FontSize": 9,
+      "Bold": true
+    },
+    "NON-NEGOTIABLE": {
+      "XY": [8380, 3400],
+      "FontSize": 11,
+      "Bold": true,
+      "Color": "#A33522"
+    }
+  },
+  "Fields": {
+    "StubPayee": {
+      "XY": [720, 6840],
+      "Width": 4360,
+      "Height": 460,
+      "FontSize": 11
+    },
+    "StubInvoiceNumber": {
+      "XY": [5340, 6840],
+      "Width": 3360,
+      "Height": 460,
+      "FontSize": 10,
+      "Font": "Courier New"
+    },
+    "StubAmount": {
+      "XY": [8940, 6840],
+      "Width": 2580,
+      "Height": 460,
+      "FontSize": 12,
+      "Align": "Right",
+      "Bold": true
+    },
+    "IssueDate": {
+      "XY": [6920, 600],
+      "Width": 2060,
+      "Height": 460,
+      "FontSize": 11
+    },
+    "CheckNumber": {
+      "XY": [9400, 600],
+      "Width": 2120,
+      "Height": 460,
+      "FontSize": 12,
+      "Bold": true,
+      "Align": "Right"
+    },
+    "PayeeName": [720, 1800],
+    "AmountNumeric": {
+      "XY": [9000, 1800],
+      "Width": 2520,
+      "Height": 460,
+      "FontSize": 13,
+      "Bold": true,
+      "Align": "Right"
+    },
+    "AmountInWords": {
+      "XY": [720, 2420],
+      "Width": 10800,
+      "Height": 460,
+      "FontSize": 11,
+      "Font": "Times New Roman"
+    },
+    "Memo": {
+      "XY": [720, 3380],
+      "Width": 5280,
+      "Height": 460,
+      "FontSize": 10
+    }
+  }
+}

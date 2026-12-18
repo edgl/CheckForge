@@ -1,0 +1,60 @@
+{
+  "TemplateLayoutPath": "layout-top.json",
+  "ProfileId": "layout-top",
+  "CheckPrinter": "\\\\server\\check-printer",
+  "CopyPrinter": "\\\\server\\copy-printer",
+  "PrintEnabled": true,
+  "PrintCheck": true,
+  "PrintCopies": true,
+  "CopyCount": 1,
+  "CommonFields": {
+    "IssueDate": "12/17/2026"
+  },
+  "Payments": [
+    {
+      "JobId": "top-demo-payment-0001042",
+      "MicrLine": "O0001042O T000000000T O0000000000O",
+      "CopyCount": 2,
+      "MergeFields": {
+        "CheckNumber": "0001042",
+        "PayeeName": "Northwind Demo",
+        "AmountNumeric": "$125.00",
+        "AmountInWords": "One hundred twenty-five and 00/100 dollars",
+        "Memo": "INV-0001042",
+        "StubPayee": "Northwind Demo",
+        "StubInvoiceNumber": "INV-0001042",
+        "StubAmount": "$125.00"
+      }
+    },
+    {
+      "JobId": "top-demo-payment-0001043",
+      "MicrLine": "O0001043O T000000000T O0000000000O",
+      "CopyPrinter": "\\\\server\\check-printer",
+      "MergeFields": {
+        "CheckNumber": "0001043",
+        "PayeeName": "Summit Demo",
+        "AmountNumeric": "$80.00",
+        "AmountInWords": "Eighty and 00/100 dollars",
+        "Memo": "INV-0001043",
+        "StubPayee": "Summit Demo",
+        "StubInvoiceNumber": "INV-0001043",
+        "StubAmount": "$80.00"
+      }
+    },
+    {
+      "JobId": "top-demo-payment-0001044",
+      "MicrLine": "O0001044O T000000000T O0000000000O",
+      "PrintCopies": false,
+      "MergeFields": {
+        "CheckNumber": "0001044",
+        "PayeeName": "Cedar Demo",
+        "AmountNumeric": "$45.00",
+        "AmountInWords": "Forty-five and 00/100 dollars",
+        "Memo": "INV-0001044",
+        "StubPayee": "Cedar Demo",
+        "StubInvoiceNumber": "INV-0001044",
+        "StubAmount": "$45.00"
+      }
+    }
+  ]
+}

@@ -218,7 +218,9 @@ namespace MICRForge.Cli
 
         private static void PrintUsage()
         {
-            Console.WriteLine("PDF batches: --config accepts one job or a JSON array. Use --no-print, --no-check, --no-copies or --copy-count 0..99 in parameter mode.");
+            Console.WriteLine("Generate a blank form: MICRForge --generate-template layout.json --output-dir new-folder");
+            Console.WriteLine("PDF sources: TemplatePdfPath, TemplatePdfBase64, TemplateLayoutPath or TemplateLayout.");
+            Console.WriteLine("PDF batches: --config accepts one job, shared settings with Payments, or an array of jobs. Use --no-print, --no-check, --no-copies or --copy-count 0..99 in parameter mode.");
             Console.WriteLine("PDF preview: MICRForge --config job.json --preview-dir folder (no printing)");
             Console.WriteLine("PDF check printing: MICRForge --config job.json | --request-stdin | --template file.pdf --check-printer <queue> --copy-printer <queue> --job-id <id> --field name=value");
             Console.WriteLine("  --template-stdin      Read the PDF template from standard input");

@@ -8,6 +8,8 @@ namespace MICRForge.Pdf
     {
         public string TemplatePdfPath { get; set; }
         public string TemplatePdfBase64 { get; set; }
+        public string TemplateLayoutPath { get; set; }
+        public TemplateDefinition TemplateLayout { get; set; }
         public string CheckPrinter { get; set; }
         public string CopyPrinter { get; set; }
         public string ProfileId { get; set; }
@@ -41,6 +43,8 @@ namespace MICRForge.Pdf
                 {
                     TemplatePdfPath = TemplatePdfPath,
                     TemplatePdfBase64 = TemplatePdfBase64,
+                    TemplateLayoutPath = TemplateLayoutPath,
+                    TemplateLayout = TemplateLayout,
                     CheckPrinter = CheckPrinter,
                     CopyPrinter = payment.CopyPrinter ?? CopyPrinter,
                     ProfileId = ProfileId,

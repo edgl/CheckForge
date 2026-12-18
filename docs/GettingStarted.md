@@ -1,6 +1,6 @@
 # CheckForge for Windows
 
-**Start with a preview.** You can create two sample PDFs without a printer, Java, Microsoft Word or a live bank account. The executable is named **MICRForge.exe**. Double-clicking it will not start a setup wizard.
+**Start with a preview.** You can create two sample PDFs without a printer, Microsoft Word or a live bank account. The executable is named **MICRForge.exe**. Double-clicking it will not start a setup wizard.
 
 | I want to… | Start here |
 | --- | --- |
@@ -86,6 +86,32 @@ dotnet publish .\src\MICRForge.Cli -c Release -o .\artifacts\windows-release
 ```
 
 After it succeeds, return to [Run the EXE](#run-the-exe).
+
+## Generate a template or supply the layout with a batch
+
+Use these commands from the repository root after publishing into `artifacts\windows-release`. They work in PowerShell and Command Prompt. Choose new destination folders each time.
+
+```bat
+.\artifacts\windows-release\MICRForge.exe --generate-template examples\layout-bottom.json --output-dir artifacts\bottom
+.\artifacts\windows-release\MICRForge.exe --config examples\layout-bottom.batch.json --preview-dir artifacts\layout-file
+.\artifacts\windows-release\MICRForge.exe --config examples\layout-bottom.inline.json --preview-dir artifacts\layout-inline
+```
+
+The first command creates a blank `template.pdf` and `template-report.json` together. Generation only accepts those two switches. The other commands each write three pairs of VOID PDFs. **Keep `--preview-dir` for review.** Removing it requests live processing.
+
+Choose one source on the job or at the top of a shared batch.
+
+| Source | How to supply it |
+| --- | --- |
+| Saved PDF | `TemplatePdfPath` or `TemplatePdfBase64`. To use the first command's output, replace the layout property in a copy of the batch in `examples` with `"TemplatePdfPath":"../artifacts/bottom/template.pdf"`. |
+| [Layout file](../examples/layout-bottom.batch.json) | `TemplateLayoutPath` points at reusable layout JSON. |
+| [Inline layout](../examples/layout-bottom.inline.json) | `TemplateLayout` contains the same JSON object. |
+
+Config paths resolve relative to the config file. Stdin paths resolve from the working directory. Put logos under `assets` beside the layout file, beside the config for inline layouts, or in the working directory's `assets` folder for inline stdin. Both layout sources generate one blank form per shared batch. The managed filler requires exactly the named fields after combining `CommonFields` and `MergeFields`.
+
+Positions default to twips (1,440 per inch), measured from the top left of the sheet to the top left of each box. See the [layout guide and diagram](TemplateGeneratorPlan.md), [interactive examples](TemplatePreview.html) and [Visual Studio code](../samples/CheckForgeDemo/ProgrammaticLayout.cs).
+
+For live MICR, each newly generated blank must match the approved PDF hash and cut edges. A change in installed fonts or artwork can change the hash. Investigate any mismatch before requalification. Never enable a demo profile. Submission has no sizing or confirmation dialog. Use a qualified physical queue at 600 DPI with driver scaling and prompts disabled.
 
 ## Batch jobs and VOID copies
 

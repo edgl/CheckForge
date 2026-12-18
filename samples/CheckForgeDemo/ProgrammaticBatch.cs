@@ -8,6 +8,13 @@ namespace CheckForgeDemo
         public static IReadOnlyList<CheckPrintJobResult> Submit(
             CheckPrintJobService service, string templatePath)
         {
+            var batch = CreatePayments();
+            batch.TemplatePdfPath = templatePath;
+            return service.PrintBatch(batch);
+        }
+
+        public static CheckPrintBatchRequest CreatePayments()
+        {
             // Synthetic payments on stock with preprinted MICR.
             const string checks = "DemoChecks";
 
@@ -42,14 +49,13 @@ namespace CheckForgeDemo
             payments[1].CopyPrinter = checks;
             payments[2].PrintCopies = false;
 
-            return service.PrintBatch(new CheckPrintBatchRequest
+            return new CheckPrintBatchRequest
             {
-                TemplatePdfPath = templatePath,
                 CheckPrinter = checks,
                 CopyPrinter = "DemoCopies",
                 CommonFields = { ["IssueDate"] = "12/17/2026" },
                 Payments = payments
-            });
+            };
         }
     }
 }

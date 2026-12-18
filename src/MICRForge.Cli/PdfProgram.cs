@@ -28,6 +28,11 @@ namespace MICRForge.Cli
 
             try
             {
+                if (options.GenerateLayout != null)
+                {
+                    Generate(options.GenerateLayout, options.OutputDirectory);
+                    return 0;
+                }
                 if (options.PreviewDirectory != null)
                 {
                     var profiles = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(options.ConfigPath)), "pdf-profiles");
@@ -78,6 +83,33 @@ namespace MICRForge.Cli
             }
         }
 
+        private static void Generate(string path, string destination)
+        {
+            var target = new DirectoryInfo(destination);
+            if (target.Exists || File.Exists(target.FullName) || target.Parent == null)
+                throw new IOException("Choose a new directory for the generated template.");
+            var template = PdfTemplateGenerator.GenerateFile(path);
+            string stage = Path.Combine(target.Parent.FullName, ".checkforge-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(stage);
+            try
+            {
+                WriteNew(Path.Combine(stage, "template.pdf"), template.Pdf);
+                WriteNew(Path.Combine(stage, "template-report.json"), System.Text.Encoding.UTF8.GetBytes(template.ReportJson));
+                Directory.Move(stage, target.FullName);
+            }
+            finally
+            {
+                if (Directory.Exists(stage))
+                {
+                    File.Delete(Path.Combine(stage, "template.pdf"));
+                    File.Delete(Path.Combine(stage, "template-report.json"));
+                    Directory.Delete(stage);
+                }
+            }
+            Console.WriteLine("Created template.pdf and template-report.json. No printer was contacted.");
+            Console.WriteLine("Template SHA-256: " + template.TemplateSha256);
+        }
+
         private static void WriteNew(string path, byte[] bytes)
         {
             using (var output = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None))
@@ -99,6 +131,7 @@ namespace MICRForge.Cli
 
         private static void PrintUsage()
         {
+            Console.WriteLine("MICRForge --generate-template layout.json --output-dir new-folder");
             Console.WriteLine("MICRForge --config job.json | --request-stdin | --template file.pdf --check-printer <queue> --copy-printer <queue> --job-id <id> --field name=value [--field name=value] [--reprint-ack]");
             Console.WriteLine("  --template-stdin      Read the PDF template from standard input (parameter mode)");
             Console.WriteLine("  --config              Read a JSON job, shared settings with Payments, or an array of jobs");

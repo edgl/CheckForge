@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CheckForge · Template layout review</title>
+<style>
+:root{--ink:#153832;--muted:#48655f;--pine:#075545;--rule:#cbdad4;--paper:#fff;--wash:#f2f6f3;--rust:#ab432a;--blue:#22599b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.5 "Segoe UI",Arial,sans-serif}
+main,header div{width:min(1390px,94%);margin:auto}
+header{background:#073f35;color:#fff}
+header div, .row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header div{padding:15px 0}
+header strong{font-size:20px;letter-spacing:-.5px}
+header a{color:#e5fff5}
+main{padding:35px 0 45px}
+h1,h2,p,figure{margin:0}
+h1,h2{font:normal clamp(31px,4vw,50px)/1.2 Georgia,serif;letter-spacing:-.025em}
+h2{font-size:27px}
+p{max-width:78ch;color:var(--muted);margin:8px 0 0}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:var(--pine);margin-bottom:8px}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:1px solid var(--rule);padding:22px 0;margin:26px 0;gap:34px;list-style:none}
+.flow li{position:relative;display:grid;grid-template-columns:65px 1fr;gap:12px;align-items:center}
+.flow li+li:before{content:'→';position:absolute;left:-29px;font-size:22px;color:var(--pine)}
+.flow svg{width:64px;fill:#fff;stroke:var(--pine);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.flow b,.flow small{display:block}
+.flow small{color:var(--muted);font-size:14px}
+button,select{font:inherit;color:var(--ink);border:1px solid #aabfb6;border-radius:6px;background:#fff;min-height:42px;padding:8px 13px;cursor:pointer}
+button:hover,select:hover{border-color:var(--pine)}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #b77c09;outline-offset:2px}
+button[aria-pressed=true]{color:white;background:var(--pine);border-color:var(--pine)}
+.controls{display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap;margin:20px 0 12px}
+label{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-weight:600}
+select{font-weight:400}
+.switch{display:flex;gap:5px;flex-wrap:wrap}
+.controls label:last-child{margin-left:auto}
+.logo-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;padding:12px 0;margin-bottom:10px;border-bottom:1px solid var(--rule)}
+.logo-tools input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--pine)}
+.logo-tools button{font-size:14px;min-height:36px;padding:6px 11px}
+#logo-info{overflow-wrap:anywhere;min-width:0}
+#logo-error{color:var(--rust)}
+.sheet image{pointer-events:none}
+@media print{.logo-tools{display:none}}
+.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:18px 0}
+figure{min-width:0}
+figcaption{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+figcaption b{font-size:18px}
+figcaption span{color:var(--muted);font-size:14px}
+.sheet{display:block;position:relative;padding:0;width:100%;border-radius:2px;border:1px solid #c8d3cd;box-shadow:0 4px 12px #0a30250c;cursor:zoom-in}
+.sheet:hover{border-color:var(--pine)}
+.sheet svg,dialog svg{display:block;width:100%;height:auto}
+.readout{font:14px/1.5 Consolas,monospace;margin-top:10px;overflow-wrap:anywhere}
+.hint{font-size:14px;color:var(--muted)}
+.key{display:flex;gap:8px 24px;flex-wrap:wrap;font-size:14px;align-items:center;margin:16px 0 22px}
+.key span{display:flex;gap:8px;align-items:center}
+.key i{width:22px;height:13px;display:inline-block;background:repeating-linear-gradient(-45deg,#f0f2ee 0 4px,#bbc9c3 4px 5px);border:1px solid var(--rule)}
+.key i.anchor{height:10px;width:10px;border-radius:50%;background:var(--blue)}
+.key i.void{width:21px;height:4px;transform:rotate(-15deg);background:var(--rust);border:0}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:26px;padding-top:22px;border-top:1px solid var(--rule)}
+pre{background:#103f37;color:#edfff8;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 Consolas,monospace;border-radius:8px;padding:18px}
+a{color:var(--pine);text-underline-offset:3px}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:10px 0}
+td,th{text-align:left;vertical-align:top;padding:9px 8px;border-bottom:1px solid var(--rule)}
+tr[aria-current=true]{background:#dcebe3}
+dialog{width:min(820px,95%);padding:0;border:0;border-radius:9px;color:var(--ink)}
+dialog::backdrop{background:#062b24c7}
+dialog .row{position:sticky;top:0;padding:10px 16px;background:var(--wash);border-bottom:1px solid var(--rule)}
+dialog button{font-size:14px;min-height:36px}
+@media(max-width:1070px){.flow li{display:block}.controls label:last-child{margin-left:0}.flow li+li:before{top:20px}.gallery{gap:12px}}
+@media(max-width:900px){.gallery{grid-template-columns:1fr;gap:28px}figure{width:min(100%,570px);margin:auto}.notes{grid-template-columns:1fr}}
+@media(max-width:680px){.flow{grid-template-columns:1fr;gap:22px}.flow li{display:grid}.flow li+li:before{content:'↓';left:25px;top:-27px;font-size:18px}.switch button{font-size:14px;padding:6px 9px}select{max-width:100%}.controls label{max-width:100%}header div{padding:10px 0}main{padding:22px 0}table{font-size:14px}td,th{padding:6px 4px}}
+@media print{@page{size:landscape;margin:10mm}body{background:white;font-size:11pt;print-color-adjust:exact}main{width:100%;padding:0}header,.flow,.controls,.notes,dialog,.hint{display:none}h1{font-size:25pt}h2{font-size:17pt;margin-top:7pt}.gallery{grid-template-columns:repeat(3,1fr);gap:12pt;margin:8pt 0}.sheet{box-shadow:none}.readout,.key{font-size:9pt;margin:5pt 0}figure{width:100%}figcaption b{font-size:12pt}figcaption span{font-size:10pt}}
+</style>
+</head>
+<body>
+<header><div><strong>CheckForge</strong><a href="TemplateGeneratorPlan.md">Template specification ↗</a></div></header>
+<main>
+<div class="eyebrow">Phase 2 &nbsp; / &nbsp; Layout guide</div>
+<h1>One payment, three check layouts</h1>
+<p>See how a named field becomes a value on the sheet. These scaled illustrations use synthetic payments. The shaded band is a placement guide only.</p>
+<ol class="flow" aria-label="Template generation and payment workflow">
+<li><svg viewBox="0 0 64 66" aria-hidden="true"><rect x="3" y="7" width="57" height="52" rx="4"/><path d="M3 18H60M9 12h2m4 0h2M18 26q-4 0-4 4v5l-4 4 4 4v5q0 4 4 4m27-26q4 0 4 4v5l4 4-4 4v5q0 4-4 4" fill="none"/><path d="M23 32h16m-16 7h10m-10 7h14" stroke="#22599b" stroke-width="3"/></svg><div><b>Define the layout</b><small>Position labels, logos and named fields.</small></div></li>
+<li><svg viewBox="0 0 64 66" aria-hidden="true"><path d="M10 3H43L54 14V62H10Z M43 3V14H54"/><path d="M16 18h18m-18 6h29M16 31h15M10 37h44" stroke-dasharray="3 3"/><rect x="16" y="42" width="30" height="8" fill="#dbeafa" stroke="#22599b"/><path d="M16 56h31"/></svg><div><b>Prepare the form</b><small>Load a saved PDF or generate one per batch. Check its hash.</small></div></li>
+<li><svg viewBox="0 0 64 66" aria-hidden="true"><path d="M3 10H55V51H3Z"/><path d="M3 21H55M3 31H55M3 41H55M19 10V51"/><path d="M7 26h7m10 0h23M7 36h7m10 0h16M7 46h7m10 0h21"/><path d="M36 34h24v24H36z" fill="#dbeafa" stroke="#22599b"/><path d="M41 46h14m-6-6 6 6-6 6" fill="none" stroke="#22599b"/></svg><div><b>Merge each payment</b><small>Fill PayeeName and the other fields from the batch.</small></div></li>
+<li><svg viewBox="0 0 64 66" aria-hidden="true"><path d="M18 2H60V54H18Z M4 11H46V63H4Z"/><path d="M10 19h26m-26 6h17m-17 6h20M4 41H46M10 47h17m5 0h7M10 56h28" fill="none"/><path d="M21 37l31-10 4 12-31 10z" stroke="#ab432a" fill="#fcebe5"/><path d="M29 40l19-6" stroke="#ab432a" stroke-width="3"/></svg><div><b>Review both outputs</b><small>Check preview and a separate MICR-free VOID copy.</small></div></li>
+</ol>
+<h2>Compare US Letter layouts</h2>
+<div class="controls">
+<div class="switch" role="group" aria-label="Document view">
+<button data-mode="form" aria-pressed="false">Field map</button>
+<button data-mode="preview" aria-pressed="true">Check preview</button>
+<button data-mode="copy" aria-pressed="false">VOID copy</button>
+</div>
+<label>Template source<select id="source"><option value="file">Layout file</option><option value="inline">Inline layout</option><option value="pdf">Saved PDF</option></select></label>
+<label>Payment<select id="payment"></select></label>
+<label>Units<select id="units"><option selected>twips</option><option>inches</option><option>mm</option><option>points</option></select></label>
+</div>
+<div class="logo-tools">
+<label><input id="show-logo" type="checkbox" checked>Company logo</label>
+<input id="logo-file" type="file" accept=".png,.jpg,.jpeg" hidden>
+<button id="choose-logo">Try your logo…</button>
+<button id="reset-logo" hidden>Restore sample</button>
+<span id="logo-info" class="hint" role="status"></span>
+<span class="hint">PNG or JPEG · Local preview only</span>
+</div>
+<div id="logo-error" role="alert"></div>
+<div class="row"><span id="status" role="status"></span><span class="hint">Select any sheet to enlarge it.</span></div>
+<div class="gallery" id="pages"></div>
+<div class="key"><span><i class="anchor"></i>Payee box origin</span><span><i class="void"></i>VOID stamp on the check</span><span id="band"></span></div>
+<div class="notes">
+<section><h2>From layout to payment</h2><p>On the bottom check, the logo belongs to the template. The payee changes with each payment. The blue point marks the payee box origin.</p><pre id="snippet"></pre><p class="hint">The first excerpt shows the layout. The second shows the selected source and one payment. The saved PDF already contains the logo. For a complete request, see the <a href="../examples/layout-bottom.batch.json">file example</a> or <a href="../examples/layout-bottom.inline.json">inline example</a>.</p></section>
+<section><h2>Expected batch output</h2><p>Every preview yields two VOID documents. The table shows the separate capture test for one layout, with no physical printing.</p>
+<table><thead><tr><th>Check</th><th>Original</th><th>VOID copies</th></tr></thead><tbody id="counts"></tbody></table>
+<p>Each source produces 18 preview PDFs across three layouts. The complete comparison covers <b>54 previews</b> and <b>54 captured submissions</b>.</p>
+<p class="hint">For review only. Confirm actual dimensions on the generated PDF and qualified stock.</p></section>
+</div>
+</main>
+<dialog aria-labelledby="detailTitle"><div class="row"><strong id="detailTitle"></strong><button id="close">Close</button></div><div id="zoom"></div></dialog>
+<script>
+'use strict';
+// Static design study. Sample payment values mirror examples/check-job.example.json.
+const payments = [
+  ['0001042','Northwind Demo','$125.00','One hundred twenty-five and 00/100 dollars','2 · Separate printer'],
+  ['0001043','Summit Demo','$80.00','Eighty and 00/100 dollars','1 · Check printer'],
+  ['0001044','Cedar Demo','$45.00','Forty-five and 00/100 dollars','None']
+];
+const layouts = [
+  {title:'A · Check at top', top:0, voucher:252},
+  {title:'B · Check in middle', top:270, voucher:0, record:522},
+  {title:'C · Check at bottom', top:540, voucher:0}
+];
+const byId = id => document.getElementById(id);
+const units = byId('units'), payment = byId('payment'), dialog = document.querySelector('dialog');
+const modes = {form:'Field map',preview:'Check preview',copy:'VOID copy'};
+let mode = 'preview';
+const convert = points => +((points / 72) * {inches:1, twips:1440, mm:25.4, points:72}[units.value]).toFixed(4);
+const xy = top => [convert(36),convert(top+90)];
+const showLogo = byId('show-logo'), fileInput = byId('logo-file');
+const sampleLogo = {name:'logo.png', url:'../examples/assets/logo.png'};
+const logoBox = {x:36, y:18, w:108, h:45};
+let logo = sampleLogo;
+function useLogo(next) {
+  if (logo !== sampleLogo) URL.revokeObjectURL(logo.url);
+  logo = next;
+  showLogo.checked = true;
+  byId('reset-logo').hidden = logo === sampleLogo;
+  byId('logo-error').textContent = '';
+  render();
+}
+byId('choose-logo').onclick = () => fileInput.click();
+byId('reset-logo').onclick = () => useLogo(sampleLogo);
+fileInput.onchange = async () => {
+  const file = fileInput.files[0];
+  if (!file) return;
+  fileInput.value = '';
+  const error = byId('logo-error');
+  if (!/\.(png|jpe?g)$/i.test(file.name) || !file.size || file.size > 10*1024*1024) {
+    error.textContent = 'Choose a PNG or JPEG up to 10 MiB.';
+    return;
+  }
+  const choose = byId('choose-logo'), reset = byId('reset-logo');
+  choose.disabled = reset.disabled = true;
+  const url = URL.createObjectURL(file);
+  try {
+    const bytes = new Uint8Array(await file.slice(0,8).arrayBuffer());
+    const png = /\.png$/i.test(file.name);
+    const signature = png ? [137,80,78,71,13,10,26,10] : [255,216,255];
+    if (!signature.every((v,i)=>bytes[i]===v)) throw new Error('The file contents do not match the image extension.');
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    if (img.naturalWidth*img.naturalHeight > 30000000) throw new Error('Choose a logo with at most 30 million pixels.');
+    useLogo({name:file.name, url});
+  } catch (e) {
+    URL.revokeObjectURL(url);
+    error.textContent = e.name === 'Error' ? e.message : 'The image could not be opened. Choose another PNG or JPEG.';
+  } finally {
+    choose.disabled = reset.disabled = false;
+  }
+};
+const number = (n, unit) => n + ' ' + unit;
+payments.forEach(([id,name],i)=> payment.add(new Option(name+' · '+id, i)));
+function sheet(layout, record) {
+  const [serial,payee,amount,words] = record;
+  const invoice = 'INV-'+serial, y = layout.top;
+  let svg = '<svg role="img" aria-label="'+layout.title+', '+modes[mode]+'" viewBox="0 0 612 792" xmlns="http://www.w3.org/2000/svg" font-family="Arial,sans-serif" fill="#173f39">';
+  function rect(x,y,w,h,fill,stroke='none') {
+    svg += '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'" stroke="'+stroke+'"/>';
+  }
+  function line(x,y,end,dash='') {
+    svg += '<path d="M'+x+' '+y+'H'+end+'" stroke="#96aca6" stroke-dasharray="'+dash+'"/>';
+  }
+  function text(x,y,s,size=12,weight=400,anchor='start',color='#173f39') {
+    svg += '<text x="'+x+'" y="'+y+'" font-size="'+size+'" font-weight="'+weight+'" text-anchor="'+anchor+'" fill="'+color+'">'+s+'</text>';
+  }
+  function field(name,x,y,w,value,right=false,size=13) {
+    if (mode==='form') rect(x,y,w,23,'#eaf3fc','#699ac5');
+    const label = mode==='form' ? name : value;
+    const pt = mode==='form' ? Math.min(12,w/(label.length*.64)) : size;
+    text(right ? x+w-4 : x+4,y+16,label,pt,600,right?'end':'start',mode==='form'?'#22599b':'#102e29');
+  }
+  function stub(top,kind) {
+    const archive = kind==='Record';
+    text(36,top+48,archive?'File copy':'Payment voucher',22,700);
+    text(576,top+46,archive?'ACCOUNTS PAYABLE':'REMITTANCE ADVICE',11,700,'end');
+    line(36,top+64,576);
+    for(const [x,s] of [[36,'SUPPLIER'],[267,'INVOICE'],[447,'PAYMENT']]) text(x,top+82,s,10,700);
+    field(kind+'Payee',36,top+90,218,payee);
+    field(kind+'InvoiceNumber',267,top+90,168,invoice);
+    field(kind+'Amount',447,top+90,129,amount,true);
+    line(36,top+123,576);
+    text(36,top+152,archive?'Retain with your payment records.':'Please detach this voucher before depositing the check.',12);
+    text(36,top+177,'SAMPLE ONLY    /    NO PAYMENT VALUE',10,700,'start','#9a4838');
+  }
+  rect(0,0,612,792,'#fff');
+  stub(layout.voucher,'Stub');
+  if (layout.record) stub(layout.record,'Record');
+  rect(0,y,612,207,'#f1faf5');
+  if(y>0) line(0,y,612,'6 5');
+  if(y+252<792) line(0,y+252,612,'6 5');
+  const box = logoBox;
+  if (showLogo.checked) {
+    if (mode==='form') rect(box.x,y+box.y,box.w,box.h,'none','#699ac5');
+    svg += '<image href="'+logo.url+'" x="'+box.x+'" y="'+(y+box.y)+'" width="'+box.w+'" height="'+box.h+'" preserveAspectRatio="xMidYMid meet"><title>Company logo</title></image>';
+  }
+  const issuerX = showLogo.checked ? box.x+box.w+10 : 36;
+  text(issuerX,y+35,'NORTHWIND   /   DEMO',15,700);
+  text(issuerX,y+54,'TEST PAYMENT     •     NON-NEGOTIABLE',9,700,'start','#9a4838');
+  text(346,y+22,'DATE',10,700);
+  text(470,y+22,'CHECK NO.',10,700);
+  field('IssueDate',346,y+28,103,'12/17/2026');
+  field('CheckNumber',470,y+28,106,serial,true,14);
+  text(36,y+81,'PAY TO THE ORDER OF',10,700);
+  text(450,y+81,'AMOUNT',10,700);
+  field('PayeeName',36,y+90,399,payee,false,15);
+  field('AmountNumeric',450,y+90,126,amount,true,13);
+  line(36,y+115,435);line(450,y+115,576);
+  field('AmountInWords',36,y+121,540,words);
+  line(36,y+146,576);
+  text(36,y+165,'MEMO',10,700);
+  field('Memo',36,y+171,264,invoice);
+  text(576,y+184,'VOID   /   DEMO ONLY',12,700,'end','#9a4838');
+  if(mode!=='copy'){
+    rect(0,y+207,612,45,'#f5f6f2');
+    for(let x=0;x<=567;x+=9)
+      svg+='<path d="M'+x+' '+(y+252)+'l45 -45" stroke="#dce4df"/>';
+    rect(174,y+217,264,24,'#f5f6f2');
+    text(306,y+233,'RESERVED MICR AREA   /   GUIDE ONLY',11,700,'middle','#425c53');
+  }
+  if(mode!=='form'){
+    svg+='<g transform="translate(306 '+(y+103.5)+') rotate(-12)" opacity=".68">';
+    text(0,10,mode==='copy'?'VOID - COPY':'VOID - PREVIEW',30,700,'middle','#b33924');
+    svg+='</g>';
+  }
+  svg+='<circle cx="36" cy="'+(y+90)+'" r="4.5" fill="#22599b" stroke="white"/>';
+  return svg+'</svg>';
+}
+function render(){
+  const index=payment.selectedIndex;
+  const entry=payments[index];
+  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
+  byId('status').textContent = modes[mode]+'   /   '+(mode==='form'?'Empty named fields':entry[1]+'   ·   '+entry[2]);
+  byId('pages').innerHTML = layouts.map(l=>
+    '<figure><figcaption><b>'+l.title+'</b><span>Top edge '+number(convert(l.top),units.value)+'</span></figcaption>'+
+    '<button class="sheet" aria-label="Enlarge '+l.title+'">'+sheet(l,entry)+'</button>'+
+    '<div class="readout">PayeeName  ['+xy(l.top).join(', ')+']</div></figure>').join('');
+  byId('band').innerHTML=mode==='copy'?'Blank band on every copy':'<i></i>Reserved band · guide only';
+  const layout={Units:units.value,Check:{Top:convert(540),Height:convert(252)}};
+  const {x,y,w,h}=logoBox;
+  byId('logo-info').textContent=showLogo.checked ? logo.name+' · '+convert(w)+' × '+convert(h)+' '+units.value+' box' : 'Logo hidden';
+  if(showLogo.checked) layout.Images={CompanyLogo:{
+    File:'assets/'+logo.name, XY:[convert(x),convert(540+y)], Width:convert(w), Height:convert(h), Fit:'Contain'
+  }};
+  layout.Fields={PayeeName:xy(540)};
+  const source=byId('source').value;
+  const sample=source==='inline' ? {TemplateLayout:layout} : source==='file'
+    ? {TemplateLayoutPath:'layout-bottom.json'} : {TemplatePdfPath:'bottom/template.pdf'};
+  sample.PrintEnabled=false;
+  sample.Payments=[{JobId:'example-'+entry[0],MergeFields:{PayeeName:entry[1]}}];
+  byId('snippet').textContent=JSON.stringify(layout,null,2).replace(/\[\s+([\d.]+),\s+([\d.]+)\s+\]/g,'[$1, $2]')+'\n\n'+JSON.stringify(sample,null,2);
+  byId('counts').innerHTML=payments.map(([id,name,amount,words,count],i)=>
+    '<tr aria-current="'+(i===index)+'"><td>'+id+'</td><td>'+amount+'</td><td>'+count+'</td></tr>').join('');
+  document.querySelectorAll('.sheet').forEach((b,i)=>b.onclick=()=>{
+    byId('detailTitle').textContent=layouts[i].title+' · '+modes[mode];
+    byId('zoom').innerHTML=b.innerHTML;
+    dialog.showModal();
+    dialog.scrollTop=0;
+  });
+}
+byId('source').onchange=payment.onchange=units.onchange=showLogo.onchange=render;
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;render()});
+byId('close').onclick=()=>dialog.close();
+render();
+</script>
+</body>
+</html>

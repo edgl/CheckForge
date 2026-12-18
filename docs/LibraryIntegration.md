@@ -29,7 +29,7 @@ if (!result.Succeeded)
 }
 ```
 
-The default constructor uses ManagedPdfTemplateFiller and WindowsPdfPrintTransport. Deploy the complete .NET publish folder and use the [profile guide](BusinessCheckTemplate.md) for a check that needs MICR. The example above assumes preprinted stock. For MICR set request.ProfileId and request.MicrLine separately. A trusted host may supply the profile directory through new CheckPrintJobService(profileDirectory). The two-path constructor selects optional PDFBox filling and printing.
+The default constructor uses ManagedPdfTemplateFiller and WindowsPdfPrintTransport. Deploy the complete .NET publish folder and use the [profile guide](BusinessCheckTemplate.md) for a check that needs MICR. The example above assumes preprinted stock. For MICR set request.ProfileId and request.MicrLine separately. A trusted host may supply the profile directory through new CheckPrintJobService(profileDirectory).
 
 PreviewConfigFile(path) returns CheckDocuments.Check and CheckDocuments.Copy as separate VOID PDF byte arrays without printing or registering an audit job. It uses the service's profile directory. WindowsPdfPrintTransport.RenderPage(pdfBytes) returns a disposable 600 DPI bitmap for offline inspection. The service prepares both documents before submission and reports independent queue results. SpoolSubmitted only confirms submission.
 
@@ -65,6 +65,23 @@ foreach (var job in results)
 ```
 
 `Copy` retains the first failed copy result or the first successful one. With no copies it reports `Skipped` and `Copies` is empty. `Succeeded` covers all enabled outputs. It is true when every output was intentionally skipped. The single-job methods reject multi-payment requests before submission. See [batch options and recovery](CLI.md#batch-jobs-and-void-copies).
+
+## Generate and fill in one call
+
+Build [CheckForgeDemo](../samples/CheckForgeDemo/CheckForgeDemo.sln) with the `--layout` argument for a capture-only run. [ProgrammaticLayout.cs](../samples/CheckForgeDemo/ProgrammaticLayout.cs) creates a bottom check and [ProgrammaticBatch.cs](../samples/CheckForgeDemo/ProgrammaticBatch.cs) supplies three synthetic payments on preprinted stock. No job or layout file is needed.
+
+```csharp
+var service = new CheckPrintJobService {
+    LayoutAssetsDirectory = Path.Combine(examples, "assets")
+};
+var batch = CheckForgeDemo.ProgrammaticBatch.CreatePayments();
+batch.TemplateLayout = CheckForgeDemo.ProgrammaticLayout.CreateBottom();
+var previews = service.PreviewBatch(batch);  // One VOID pair per payment
+```
+
+For a file instead, set only `batch.TemplateLayoutPath = Path.Combine(examples, "layout-bottom.json");` on the new batch. To generate separately, call `PdfTemplateGenerator.Generate(layout, assetsDirectory)` or `PdfTemplateGenerator.GenerateFile(path)`. Save `Pdf` and `ReportJson` and use `TemplatePdfPath` for future requests. Never provide more than one source. Streamed PDFs require all source properties to be unset.
+
+For an individual job use `service.Preview(request)`. `PrintBatch` and `Print` submit enabled outputs immediately. Each invocation regenerates any supplied layout and checks the resulting PDF against the configured MICR profile before submission. Install the matching DLL set including Newtonsoft.Json. See [CLI and asset resolution](CLI.md) for JSON details.
 
 ## Other supported entry points
 

@@ -10,9 +10,10 @@ namespace CheckForgeDemo
         private static int Main(string[] args)
         {
             bool batch = args.Length == 1 && args[0] == "--batch";
-            if (args.Length != 0 && !batch)
+            bool layout = args.Length == 1 && args[0] == "--layout";
+            if (args.Length != 0 && !batch && !layout)
             {
-                Console.Error.WriteLine("Usage: CheckForgeDemo.exe [--batch]");
+                Console.Error.WriteLine("Usage: CheckForgeDemo.exe [--batch | --layout]");
                 return 2;
             }
 
@@ -25,8 +26,8 @@ namespace CheckForgeDemo
                     throw new DirectoryNotFoundException("Keep the sample in the CheckForge repository, beside the examples folder.");
 
                 var examples = Path.Combine(root.FullName, "examples");
-                if (batch)
-                    return RunBatch(root.FullName, Path.Combine(examples, "business-check-template.pdf"));
+                if (batch || layout)
+                    return RunBatch(root.FullName, examples, layout);
 
                 var service = new CheckPrintJobService(Path.Combine(examples, "pdf-profiles"));
                 var documents = service.PreviewConfigFile(Path.Combine(examples, "check-single.example.json"));
@@ -47,9 +48,9 @@ namespace CheckForgeDemo
             }
         }
 
-        private static int RunBatch(string root, string templatePath)
+        private static int RunBatch(string root, string examples, bool layout)
         {
-            string output = Path.Combine(root, "artifacts", "demo-batch", Guid.NewGuid().ToString("N"));
+            string output = Path.Combine(root, "artifacts", layout ? "demo-layout" : "demo-batch", Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(output);
             Console.WriteLine("Capture only. No printer will be contacted.");
             Console.WriteLine(output);
@@ -60,7 +61,9 @@ namespace CheckForgeDemo
                 new CapturePrinter(output),
                 new FilePrintAuditStore(Path.Combine(output, "audit")));
 
-            var results = ProgrammaticBatch.Submit(service, templatePath);
+            var results = layout
+                ? ProgrammaticLayout.Submit(service, Path.Combine(examples, "assets"))
+                : ProgrammaticBatch.Submit(service, Path.Combine(examples, "business-check-template.pdf"));
             bool succeeded = true;
             foreach (var result in results)
             {

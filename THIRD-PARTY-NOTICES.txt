@@ -1,6 +1,7 @@
-Default Windows distribution
+Windows distribution
 
 PDFsharp-GDI 6.2.4, Copyright (c) 2026 empira
+Newtonsoft.Json 13.0.1, Copyright (c) 2007 James Newton-King
 Microsoft.Extensions, Microsoft.Bcl and System support assemblies
 The MIT License (MIT)
 
@@ -26,18 +27,4 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-
-Optional Java distribution only
-
-Apache PDFBox 3.0.8 and its dependencies
-Copyright The Apache Software Foundation
-Licensed under the Apache License, Version 2.0.
-License text: https://www.apache.org/licenses/LICENSE-2.0
-The shaded PDFBox bridge JAR contains the applicable dependency license and notice resources.
-
-Eclipse Temurin OpenJDK 17.0.21.1+2 (Windows x64 JRE)
-The runtime distribution includes its own legal notices in the pdfbox-runtime\legal directory.
-Project and license information: https://adoptium.net/temurin/
-
-This file is provided for distribution notice purposes. Preserve it and the bundled runtime's
-legal directory when redistributing MICRForge.
+Preserve this notice when redistributing MICRForge.

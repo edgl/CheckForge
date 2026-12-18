@@ -2,9 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
-using MICRForge.Pdf;
+using PdfSharp.Pdf.IO;
+using Xunit;
 
 namespace MICRForge.UnitTests
 {
@@ -43,57 +45,30 @@ namespace MICRForge.UnitTests
             return Encoding.ASCII.GetBytes(output.ToString());
         }
 
+        // This fixture has a single Unicode text run. Read that run from the flattened
+        // page using PDFsharp's embedded glyph map, even when a VOID stamp follows it.
         public static string ReadPayee(byte[] pdf)
         {
-            using (var document = PdfSharp.Pdf.IO.PdfReader.Open(new MemoryStream(pdf), PdfSharp.Pdf.IO.PdfDocumentOpenMode.Import))
-                return document.Internals.Catalog.Elements.GetDictionary("/AcroForm").Elements
-                    .GetArray("/Fields").Elements.GetDictionary(0).Elements.GetString("/V");
+            using (var doc = PdfReader.Open(new MemoryStream(pdf), PdfDocumentOpenMode.Modify))
+            {
+                Assert.Null(doc.Internals.Catalog.Elements.GetDictionary("/AcroForm"));
+                var page = doc.Pages[0];
+                Assert.Null(page.Elements.GetArray("/Annots"));
+                var content = Encoding.ASCII.GetString(page.Contents.CreateSingleContent().Stream.UnfilteredValue);
+                var run = Regex.Match(content, @"(/F\d+) [\d.]+ Tf[^/]*?<([0-9A-F]+)> Tj");
+                Assert.True(run.Success, "Missing payee text.");
+                var fonts = page.Elements.GetDictionary("/Resources").Elements.GetDictionary("/Font");
+                var map = fonts.Elements.GetDictionary(run.Groups[1].Value).Elements.GetDictionary("/ToUnicode");
+                var mapping = Encoding.ASCII.GetString(map.Stream.UnfilteredValue);
+                var glyphs = Regex.Matches(mapping, @"<([0-9A-F]{4})><\1><([0-9A-F]{4})>").Cast<Match>()
+                    .ToDictionary(m => m.Groups[1].Value, m => (char)Convert.ToInt32(m.Groups[2].Value, 16));
+                return Regex.Replace(run.Groups[2].Value, "....", m => glyphs[m.Value].ToString());
+            }
         }
 
         private static string Escape(string value)
         {
             return value.Replace("\\", "\\\\").Replace("(", "\\(").Replace(")", "\\)");
-        }
-    }
-
-    internal sealed class FakePdfBoxProcessRunner : IExternalProcessRunner
-    {
-        public readonly List<string> Calls = new List<string>();
-        public int ExitCode { get; set; }
-        public string LastInputPath { get; private set; }
-        public string LastFieldsPath { get; private set; }
-        public string LastFieldsData { get; private set; }
-        public string LastOutputPath { get; private set; }
-        public string LastExecutablePath { get; private set; }
-
-        public ExternalProcessResult Run(string executablePath, string arguments, TimeSpan timeout)
-        {
-            LastExecutablePath = executablePath;
-            Calls.Add(arguments);
-            var quoted = Regex.Matches(arguments, "\\\"(?<value>[^\\\"]*)\\\"");
-            if (arguments.Contains(" fill "))
-            {
-                LastInputPath = quoted[1].Groups["value"].Value;
-                LastFieldsPath = quoted[2].Groups["value"].Value;
-                LastOutputPath = quoted[3].Groups["value"].Value;
-                if (ExitCode == 0)
-                {
-                    LastFieldsData = File.ReadAllText(LastFieldsPath);
-                    var encodedValue = LastFieldsData.Split('\t')[1];
-                    var value = Encoding.UTF8.GetString(Convert.FromBase64String(encodedValue));
-                    File.WriteAllBytes(LastOutputPath, AcroFormPdfFixture.Create(value: value));
-                }
-            }
-            else if (arguments.Contains(" print "))
-            {
-                LastInputPath = quoted[1].Groups["value"].Value;
-            }
-            else
-                throw new InvalidOperationException("Unexpected PDFBox bridge operation.");
-
-            if (timeout <= TimeSpan.Zero)
-                throw new InvalidOperationException("A positive process timeout is required.");
-            return new ExternalProcessResult(ExitCode, string.Empty, string.Empty);
         }
     }
 }

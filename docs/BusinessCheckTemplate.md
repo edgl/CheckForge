@@ -2,6 +2,12 @@
 
 The [example template](../examples/business-check-template.pdf) contains nine ordinary text widgets. The top 3.5 inches of US Letter form the detachable check. The lower 0.625 inch of that face is reserved for MICR. The renderer adds the line only to the check after flattening the body. It creates the VOID copy independently from the blank-band body. Never put MICR in the template artwork, metadata or another merge field. The renderer cannot identify arbitrary bank data already present in a document.
 
+## Generated layouts
+
+The [layout generator](TemplateGeneratorPlan.md) supports one full-width check on US Letter stock. Use the layout report to compare the physical cut edges with the profile. Set `CheckTopTwips` (zero if omitted), `CheckBottomTwips` and `CheckRightTwips` in absolute sheet coordinates. The MICR baseline also uses absolute sheet coordinates. See the [bottom-check demo profile](../examples/pdf-profiles/layout-bottom.json). Supply the hash of the blank PDF, never the JSON, report or filled check. The live workflow verifies this hash again when it regenerates the blank for a batch.
+
+Windows submission opens no preview or sizing dialog. The device must report matching paper dimensions and 600 DPI. Qualify a dedicated queue with driver prompts, auto-centering, scaling and multiple pages per sheet disabled. Check its defaults under the account that runs the EXE.
+
 ## Reading the demo profile
 
 See the [profile](../examples/pdf-profiles/demo-letter.json) and [job](../examples/check-single.example.json). These synthetic values illustrate the supported U.S. fixed-field format. They have no payment value.
@@ -14,7 +20,7 @@ See the [profile](../examples/pdf-profiles/demo-letter.json) and [job](../exampl
 
 ## Calibrate before enabling production
 
-1. Obtain the issuing bank's check specification, including auxiliary and on-us formatting. Use its approved blank artwork, actual cut dimensions, E-13B font, magnetic toner, device and driver. Use fixed-size single-line AcroForm text fields. The managed filler draws their values in black Arial at the declared point sizes. Check all field values for completeness.
+1. Obtain the issuing bank's check specification, including auxiliary and on-us formatting. Use its approved blank artwork, actual cut dimensions, E-13B font, magnetic toner, device and driver. Use fixed-size single-line AcroForm text fields. The managed filler uses the resolved field styles on generated forms and black Arial at the declared point sizes on legacy forms. Check all field values for completeness.
 2. Create a separate profile for each printer, stock and bank layout. Keep `ApprovedForProduction` false. Generate hashes with `Get-FileHash -Algorithm SHA256`. Review the template for a clear MICR band and trusted content. Keep production profiles and font files in an administrator-controlled location.
 3. Generate VOID previews with synthetic data. Use a qualified test setup and print test stock at actual size, simplex, 600 DPI, with all fit, shrink and driver enhancements disabled. Never send the bundled example to a live check queue. Measure the detached paper from its bottom and right edges with a [MICR gauge](https://www.micrgauge.com/pdf/MICR-Position-Gauge-Instructions.pdf).
 4. Apply registration corrections to each whole sheet. A positive X moves right and a positive Y moves down. If the check prints 0.025 inches too far right, subtract 36 twips from `CheckOffsetXTwips`. Adjust `CheckOffsetYTwips` and the separate `CopyOffsetXTwips` and `CopyOffsetYTwips` the same way. Recheck several sheets. Offsets cannot repair scale, skew or incorrect spacing.

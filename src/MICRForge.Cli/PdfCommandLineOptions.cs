@@ -6,6 +6,8 @@ namespace MICRForge.Cli
 {
     internal sealed class PdfCommandLineOptions
     {
+        public string GenerateLayout { get; private set; }
+        public string OutputDirectory { get; private set; }
         public string PreviewDirectory { get; private set; }
         public string ConfigPath { get; private set; }
         public bool ReadRequestFromStandardInput { get; private set; }
@@ -17,7 +19,8 @@ namespace MICRForge.Cli
         {
             foreach (var argument in args)
             {
-                if (argument == "--config" || argument == "--request-stdin" || argument == "--template" ||
+                if (argument == "--generate-template" || argument == "--output-dir" ||
+                    argument == "--config" || argument == "--request-stdin" || argument == "--template" ||
                     argument == "--template-stdin" || argument == "--check-printer" || argument == "--copy-printer" || argument == "--field" ||
                     argument == "--pdf-profile" || argument == "--micr-line" || argument == "--preview-dir" ||
                     argument == "--copy-count" || argument == "--no-check" || argument == "--no-copies" || argument == "--no-print")
@@ -76,6 +79,8 @@ namespace MICRForge.Cli
                             throw new ArgumentException("--copy-count requires an integer from 0 to 99.");
                         break;
                     case "--help": options.ShowHelp = true; break;
+                    case "--generate-template": options.GenerateLayout = ReadValue(args, ref index, name); break;
+                    case "--output-dir": options.OutputDirectory = ReadValue(args, ref index, name); break;
                     case "--preview-dir": options.PreviewDirectory = ReadValue(args, ref index, name); break;
                     case "--pdf-profile": profileId = ReadValue(args, ref index, name); break;
                     case "--micr-line": micrLine = ReadValue(args, ref index, name); break;
@@ -95,6 +100,13 @@ namespace MICRForge.Cli
             {
                 if (args.Length != 1)
                     throw new ArgumentException("--help cannot be combined with other options.");
+                return options;
+            }
+
+            if (options.GenerateLayout != null || options.OutputDirectory != null)
+            {
+                if (options.GenerateLayout == null || options.OutputDirectory == null || seen.Count != 2 || fields.Count != 0)
+                    throw new ArgumentException("Use --generate-template layout.json --output-dir new-folder alone.");
                 return options;
             }
 

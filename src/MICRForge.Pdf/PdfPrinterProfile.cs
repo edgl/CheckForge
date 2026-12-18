@@ -21,6 +21,7 @@ namespace MICRForge.Pdf
         public int FontSizeTwips { get; set; }
         public int PageWidthTwips { get; set; }
         public int PageHeightTwips { get; set; }
+        public int CheckTopTwips { get; set; }
         public int CheckBottomTwips { get; set; }
         public int CheckRightTwips { get; set; }
         public int FirstPosition { get; set; }
@@ -63,7 +64,7 @@ namespace MICRForge.Pdf
                     throw new InvalidDataException("Calibration exceeds one quarter inch.");
             if (p.PageWidthTwips < 4320 || p.PageHeightTwips < 4320 ||
                 p.PageWidthTwips > 28800 || p.PageHeightTwips > 28800 ||
-                p.CheckBottomTwips < 2880 || p.CheckBottomTwips > p.PageHeightTwips)
+                p.CheckTopTwips < 0 || p.CheckBottomTwips < 2880 || p.CheckTopTwips > p.CheckBottomTwips - 2880 || p.CheckBottomTwips > p.PageHeightTwips)
                 throw new InvalidDataException("Invalid PDF profile page or check size.");
             if (string.IsNullOrEmpty(p.LayoutMask) || !Regex.IsMatch(p.LayoutMask, @"\A[# TODA]{1,100}\z") ||
                 !p.LayoutMask.Contains("#") || job.MicrLine == null || job.MicrLine.Length != p.LayoutMask.Length)

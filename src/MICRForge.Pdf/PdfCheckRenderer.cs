@@ -21,15 +21,25 @@ namespace MICRForge.Pdf
         }
     }
 
+    internal static class PdfLimits
+    {
+        internal const int MaximumTemplateBytes = 20 * 1024 * 1024;
+        internal const int MaximumOutputBytes = 40 * 1024 * 1024;
+    }
+
     internal static class PdfCheckRenderer
     {
         private const int Pitch = 180; // E-13B nominal cell width in twips.
 
-        internal static CheckDocuments Render(byte[] body, PdfPrinterProfile profile, string line, bool preview)
+        internal static CheckDocuments Render(byte[] body, PdfPrinterProfile profile, string line, bool preview, TemplateGeometry geometry)
         {
+            if (geometry != null && profile != null &&
+                (profile.CheckTopTwips != geometry.CheckTopTwips || profile.CheckBottomTwips != geometry.CheckBottomTwips ||
+                 profile.CheckRightTwips != TemplateGeometry.PageWidth))
+                throw new InvalidDataException("The PDF profile does not match the generated check boundaries.");
             // Each document starts from the same blank-band body. Never pass the check to the copy path.
-            var copy = Compose(body, profile, null, true, true);
-            var check = Compose(body, profile, line, false, preview);
+            var copy = Compose(body, profile, geometry, null, true, true);
+            var check = Compose(body, profile, geometry, line, false, preview);
             return new CheckDocuments(check, copy);
         }
 
@@ -49,13 +59,13 @@ namespace MICRForge.Pdf
             using (var stream = new MemoryStream())
             {
                 doc.Save(stream, false);
-                if (stream.Length > PdfBoxPdfTemplateFiller.MaximumOutputBytes)
+                if (stream.Length > PdfLimits.MaximumOutputBytes)
                     throw new InvalidDataException("Generated PDF exceeds 40 MB.");
                 return stream.ToArray();
             }
         }
 
-        private static byte[] Compose(byte[] body, PdfPrinterProfile p, string line, bool copy, bool markVoid)
+        private static byte[] Compose(byte[] body, PdfPrinterProfile p, TemplateGeometry geometry, string line, bool copy, bool markVoid)
         {
             using (var doc = Open(body))
             {
@@ -79,10 +89,12 @@ namespace MICRForge.Pdf
                             DrawMicr(g, p, line);
                         if (markVoid)
                         {
-                            double faceHeight = p == null ? Math.Min(252, height) : p.CheckBottomTwips / 20.0;
+                            double top = (p?.CheckTopTwips ?? geometry?.CheckTopTwips ?? 0) / 20.0;
+                            double bottom = (p?.CheckBottomTwips ?? geometry?.CheckBottomTwips) / 20.0 ?? Math.Min(252, height);
+                            double faceHeight = bottom - top;
                             var label = copy ? "VOID - COPY" : "VOID - PREVIEW";
-                            var font = new XFont("Arial", Math.Min(35, Math.Min(width / 11, faceHeight / 4)), XFontStyleEx.Bold);
-                            g.TranslateTransform(width / 2, (faceHeight - 45) / 2);
+                            var font = new XFont("Arial", Math.Min(35, Math.Min(width / 11, (faceHeight - 45) / 4)), XFontStyleEx.Bold);
+                            g.TranslateTransform(width / 2, top + (faceHeight - 45) / 2);
                             g.RotateTransform(-12);
                             g.DrawString(label, font, new XSolidBrush(XColor.FromArgb(160, 190, 20, 20)), 0, 0, XStringFormats.Center);
                         }

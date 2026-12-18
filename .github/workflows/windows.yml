@@ -1,0 +1,55 @@
+name: Windows build
+
+on:
+  push:
+    branches: [master]
+    tags: ['v*']
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Compile the solution and sample
+        run: dotnet build CheckForge.slnx -c Release
+
+      - name: Prepare GhostPCL for the rendering test
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP 'ghostpcl.zip'
+          Invoke-WebRequest 'https://github.com/ArtifexSoftware/ghostpdl-downloads/releases/download/gs10080/ghostpcl-10.08.0-win64.zip' -OutFile $archive
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash -ne 'E3950C0B21ED687F0609AC5A6EC0DA57ECB5160FB2F68832E3E9309A0B3491C7') {
+            throw 'Unexpected GhostPCL archive hash.'
+          }
+          Expand-Archive -LiteralPath $archive -DestinationPath $env:RUNNER_TEMP
+          $tool = Resolve-Path "$env:RUNNER_TEMP/ghostpcl-10.08.0-win64/gpcl6win64.exe"
+          "GHOSTPCL_PATH=$tool" >> $env:GITHUB_ENV
+
+      - name: Test PDF and PCL output
+        run: dotnet test tests/MICRForge.UnitTests -c Release --no-build
+
+      - name: Publish the Windows executable
+        run: dotnet publish src/MICRForge.Cli -c Release --no-build -o artifacts/windows-release
+
+      - name: Verify the published executable can generate a blank form
+        run: ./artifacts/windows-release/MICRForge.exe --generate-template examples/layout-bottom.json --output-dir artifacts/smoke
+
+      - name: Upload Windows binaries and notices
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: CheckForge-Windows-${{ github.ref_type == 'tag' && github.ref_name || github.sha }}
+          if-no-files-found: error
+          path: |
+            artifacts/windows-release/MICRForge.exe
+            artifacts/windows-release/MICRForge.exe.config
+            artifacts/windows-release/*.dll
+            artifacts/windows-release/THIRD-PARTY-NOTICES.txt

@@ -10,35 +10,17 @@ namespace MICRForge.UnitTests
 {
     public sealed class BusinessCheckEndToEndTests
     {
-        [PdfBoxAvailableFact]
+        [Fact]
         [Trait("Category", "RealIntegration")]
-        public void FillsAndRoutesVoidedBusinessCheckPdfToBothCaptureDestinations()
+        public void FillsAndRoutesBusinessCheckAndVoidCopyToBothCaptureDestinations()
         {
-            var repositoryRoot = FindRepositoryRoot();
-            var javaPath = Environment.GetEnvironmentVariable("MICRFORGE_JAVA_PATH");
-            var bridgePath = Environment.GetEnvironmentVariable("MICRFORGE_PDFBOX_BRIDGE_JAR");
-            var templateAssetPath = Path.Combine(repositoryRoot, "examples", "business-check-template.pdf");
-            var outputDirectory = Environment.GetEnvironmentVariable("MICRFORGE_E2E_OUTPUT_DIRECTORY");
-            if (string.IsNullOrWhiteSpace(outputDirectory))
-                outputDirectory = Path.Combine(repositoryRoot, "artifacts", "e2e");
-            outputDirectory = Path.GetFullPath(outputDirectory);
-            Directory.CreateDirectory(outputDirectory);
-
-            var templatePath = Path.Combine(outputDirectory, "business-check-template.pdf");
-            var outputPath = Path.Combine(outputDirectory, "business-check-void.pdf");
-            var temporaryDirectory = Path.Combine(Path.GetTempPath(), "MICRForge-BusinessCheckE2E-" + Guid.NewGuid().ToString("N"));
-            var auditDirectory = Path.Combine(temporaryDirectory, "audit");
-            Directory.CreateDirectory(temporaryDirectory);
-
+            var templatePath = Path.Combine(FindRepositoryRoot(), "examples", "business-check-template.pdf");
+            var auditDirectory = Path.Combine(Path.GetTempPath(), "CheckForge-Audit-" + Guid.NewGuid().ToString("N"));
             try
             {
-                File.Copy(templateAssetPath, templatePath, true);
-
-                var capture = new PdfArtifactCaptureTransport(outputPath);
-                var service = new CheckPrintJobService(
-                    new PdfBoxPdfTemplateFiller(javaExecutablePath: javaPath, bridgeJarPath: bridgePath),
-                    capture,
-                    new FilePrintAuditStore(auditDirectory));
+                var capture = new CaptureTransport();
+                var filler = new ManagedPdfTemplateFiller();
+                var service = new CheckPrintJobService(filler, capture, new FilePrintAuditStore(auditDirectory));
                 var request = new CheckPrintJobRequest
                 {
                     TemplatePdfPath = templatePath,
@@ -57,24 +39,22 @@ namespace MICRForge.UnitTests
                 Assert.Equal(request.CheckPrinter, capture.Submissions[0].PrinterName);
                 Assert.Equal(request.CopyPrinter, capture.Submissions[1].PrinterName);
                 Assert.NotEqual(capture.Submissions[0].Pdf, capture.Submissions[1].Pdf);
-                Assert.Equal(capture.Submissions[0].Pdf, File.ReadAllBytes(outputPath));
                 var auditFiles = Directory.GetFiles(auditDirectory, "*.audit");
                 Assert.Single(auditFiles);
                 var audit = File.ReadAllText(auditFiles[0]);
                 Assert.Equal(2, audit.Split(new[] { "\tSpoolSubmitted\t" }, StringSplitOptions.None).Length - 1);
                 Assert.DoesNotContain("Northwind Demo Supplier LLC", audit);
 
-                var pdf = File.ReadAllBytes(outputPath);
-                Assert.True(pdf.Length > 1024);
-                Assert.Equal("%PDF-", Encoding.ASCII.GetString(pdf, 0, 5));
-
-                var filler = new PdfBoxPdfTemplateFiller(javaExecutablePath: javaPath, bridgeJarPath: bridgePath);
-                Assert.Throws<InvalidDataException>(() => filler.Fill(File.ReadAllBytes(outputPath), CreateBusinessPaymentFields()));
+                foreach (var submission in capture.Submissions)
+                {
+                    Assert.Equal("%PDF-", Encoding.ASCII.GetString(submission.Pdf, 0, 5));
+                    Assert.Throws<InvalidDataException>(() => filler.Fill(submission.Pdf, request.MergeFields));
+                }
             }
             finally
             {
-                if (Directory.Exists(temporaryDirectory))
-                    Directory.Delete(temporaryDirectory, true);
+                if (Directory.Exists(auditDirectory))
+                    Directory.Delete(auditDirectory, true);
             }
         }
 
@@ -106,38 +86,11 @@ namespace MICRForge.UnitTests
             throw new DirectoryNotFoundException("Could not locate the CheckForge repository root.");
         }
 
-        private sealed class PdfArtifactCaptureTransport : IPdfPrintTransport
+        private sealed class CaptureTransport : IPdfPrintTransport
         {
-            private readonly string outputPath;
+            public List<(string PrinterName, byte[] Pdf)> Submissions { get; } = new List<(string, byte[])>();
 
-            public PdfArtifactCaptureTransport(string outputPath)
-            {
-                this.outputPath = outputPath;
-                Submissions = new List<CapturedSubmission>();
-            }
-
-            public IList<CapturedSubmission> Submissions { get; private set; }
-
-            public void Submit(byte[] pdf, string printerName)
-            {
-                if (Submissions.Count == 0)
-                    File.WriteAllBytes(outputPath, pdf);
-                else
-                    Assert.NotEqual(Submissions[0].Pdf, pdf);
-                Submissions.Add(new CapturedSubmission(printerName, (byte[])pdf.Clone()));
-            }
-        }
-
-        private sealed class CapturedSubmission
-        {
-            public CapturedSubmission(string printerName, byte[] pdf)
-            {
-                PrinterName = printerName;
-                Pdf = pdf;
-            }
-
-            public string PrinterName { get; private set; }
-            public byte[] Pdf { get; private set; }
+            public void Submit(byte[] pdf, string printerName) => Submissions.Add((printerName, pdf));
         }
     }
 }

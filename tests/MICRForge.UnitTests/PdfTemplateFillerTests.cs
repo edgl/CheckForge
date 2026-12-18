@@ -8,77 +8,41 @@ namespace MICRForge.UnitTests
 {
     public sealed class PdfTemplateFillerTests
     {
+        private readonly ManagedPdfTemplateFiller filler = new ManagedPdfTemplateFiller();
+        private readonly Dictionary<string, string> fields = new Dictionary<string, string> { ["Payee"] = "R&D (West)" };
+
         [Fact]
-        public void FillsAcroFormTextFieldUsingBase64SafeBridgeProtocol()
+        public void FillsAndFlattensThePayee()
         {
-            var runner = new FakePdfBoxProcessRunner();
-            var filler = new PdfBoxPdfTemplateFiller(runner, javaExecutablePath: "C:\\Runtime\\bin\\java.exe", bridgeJarPath: "C:\\App\\pdfbox\\bridge.jar");
-
-            var filled = filler.Fill(AcroFormPdfFixture.Create(),
-                new Dictionary<string, string> { ["Payee"] = "R&D (West)" });
-
-            Assert.Equal("R&D (West)", AcroFormPdfFixture.ReadPayee(filled));
-            Assert.Equal("C:\\Runtime\\bin\\java.exe", runner.LastExecutablePath);
-            Assert.Contains("-Djava.awt.headless=true -jar \"C:\\App\\pdfbox\\bridge.jar\" fill", runner.Calls[0]);
-            Assert.Contains(Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes("R&D (West)")), runner.LastFieldsData);
-            Assert.Single(runner.Calls);
-            Assert.False(Directory.Exists(Path.GetDirectoryName(runner.LastInputPath)));
+            var filled = filler.Fill(AcroFormPdfFixture.Create(value: "Old payee"), fields);
+            Assert.Equal(fields["Payee"], AcroFormPdfFixture.ReadPayee(filled));
+            Assert.Throws<InvalidDataException>(() => filler.Fill(filled, fields));
         }
 
         [Fact]
-        public void RejectsUnknownFieldNamesBeforeFilling()
+        public void RejectsUnknownFieldNames()
         {
-            var runner = new FakePdfBoxProcessRunner { ExitCode = 23 };
-            var filler = new PdfBoxPdfTemplateFiller(runner);
-
-            Assert.Throws<InvalidDataException>(() => filler.Fill(AcroFormPdfFixture.Create(),
-                new Dictionary<string, string> { ["Payee"] = "value" }));
-            Assert.Single(runner.Calls);
+            fields.Add("Unknown", "value");
+            Assert.Throws<InvalidDataException>(() => filler.Fill(AcroFormPdfFixture.Create(), fields));
         }
 
         [Fact]
         public void RejectsNonTextAcroFormFields()
         {
-            var runner = new FakePdfBoxProcessRunner { ExitCode = 24 };
-            var filler = new PdfBoxPdfTemplateFiller(runner);
-
-            Assert.Throws<NotSupportedException>(() => filler.Fill(AcroFormPdfFixture.Create(fieldType: "Button"),
-                new Dictionary<string, string> { ["Payee"] = "value" }));
-            Assert.Single(runner.Calls);
+            Assert.Throws<NotSupportedException>(() => filler.Fill(AcroFormPdfFixture.Create(fieldType: "Button"), fields));
         }
 
         [Fact]
         public void RejectsTemplatesWithoutAcroFormFields()
         {
-            var runner = new FakePdfBoxProcessRunner { ExitCode = 22 };
-            var filler = new PdfBoxPdfTemplateFiller(runner);
-
-            Assert.Throws<InvalidDataException>(() => filler.Fill(AcroFormPdfFixture.Create(includeForm: false),
-                new Dictionary<string, string> { ["Payee"] = "value" }));
+            Assert.Throws<InvalidDataException>(() => filler.Fill(AcroFormPdfFixture.Create(includeForm: false), fields));
         }
 
         [Fact]
-        public void ReportsExternalFillFailureAndDoesNotReturnTemplateAsSuccess()
+        public void RejectsOversizedPdfBeforeParsing()
         {
-            var runner = new FakePdfBoxProcessRunner { ExitCode = 29 };
-            var filler = new PdfBoxPdfTemplateFiller(runner);
-
-            Assert.Throws<InvalidOperationException>(() => filler.Fill(AcroFormPdfFixture.Create(),
-                new Dictionary<string, string> { ["Payee"] = "value" }));
-            Assert.Single(runner.Calls);
-            Assert.False(File.Exists(runner.LastOutputPath));
-        }
-
-        [Fact]
-        public void RejectsPdfDataBeyondMaximumSizeBeforeStartingProcess()
-        {
-            var runner = new FakePdfBoxProcessRunner();
-            var filler = new PdfBoxPdfTemplateFiller(runner);
-
-            Assert.Throws<InvalidDataException>(() => filler.Fill(
-                new byte[PdfBoxPdfTemplateFiller.MaximumTemplateBytes + 1],
-                new Dictionary<string, string> { ["Payee"] = "value" }));
-            Assert.Empty(runner.Calls);
+            var error = Assert.Throws<InvalidDataException>(() => filler.Fill(new byte[20 * 1024 * 1024 + 1], fields));
+            Assert.Contains("20 MB", error.Message);
         }
     }
 }
