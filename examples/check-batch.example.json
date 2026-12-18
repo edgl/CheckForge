@@ -1,0 +1,121 @@
+[
+  {
+    "JobId": "demo-batch-0001042",
+    "PrintEnabled": true,
+    "PrintCheck": true,
+    "PrintCopies": true,
+    "CopyCount": 2,
+    "TemplatePdfPath": "business-check-template.pdf",
+    "CheckPrinter": "\\\\server\\check-printer",
+    "CopyPrinter": "\\\\server\\copy-printer",
+    "ReprintAcknowledged": false,
+    "ProfileId": "demo-letter",
+    "MicrLine": "O0001042O T000000000T O0000000000O",
+    "MergeFields": {
+      "IssueDate": "12/13/2026",
+      "CheckNumber": "0001042",
+      "PayeeName": "Northwind Demo Supplier LLC",
+      "AmountNumeric": "$1,275.40",
+      "AmountInWords": "One thousand two hundred seventy-five and 40/100 dollars",
+      "Memo": "Invoice INV-DEMO-8041",
+      "StubPayee": "Northwind Demo Supplier LLC",
+      "StubInvoiceNumber": "INV-DEMO-8041",
+      "StubAmount": "$1,275.40"
+    }
+  },
+  {
+    "JobId": "demo-batch-0001043",
+    "PrintEnabled": true,
+    "PrintCheck": true,
+    "PrintCopies": true,
+    "CopyCount": 1,
+    "TemplatePdfPath": "business-check-template.pdf",
+    "CheckPrinter": "\\\\server\\check-printer",
+    "CopyPrinter": "\\\\server\\check-printer",
+    "ReprintAcknowledged": false,
+    "ProfileId": "demo-letter",
+    "MicrLine": "O0001043O T000000000T O0000000000O",
+    "MergeFields": {
+      "IssueDate": "12/13/2026",
+      "CheckNumber": "0001043",
+      "PayeeName": "Summit Demo Supply",
+      "AmountNumeric": "$1,275.40",
+      "AmountInWords": "One thousand two hundred seventy-five and 40/100 dollars",
+      "Memo": "Invoice INV-DEMO-8042",
+      "StubPayee": "Summit Demo Supply",
+      "StubInvoiceNumber": "INV-DEMO-8042",
+      "StubAmount": "$1,275.40"
+    }
+  },
+  {
+    "JobId": "demo-batch-0001044",
+    "PrintEnabled": true,
+    "PrintCheck": true,
+    "PrintCopies": false,
+    "CopyCount": 0,
+    "TemplatePdfPath": "business-check-template.pdf",
+    "CheckPrinter": "\\\\server\\check-printer",
+    "ReprintAcknowledged": false,
+    "ProfileId": "demo-letter",
+    "MicrLine": "O0001044O T000000000T O0000000000O",
+    "MergeFields": {
+      "IssueDate": "12/13/2026",
+      "CheckNumber": "0001044",
+      "PayeeName": "Cedar Demo Services",
+      "AmountNumeric": "$1,275.40",
+      "AmountInWords": "One thousand two hundred seventy-five and 40/100 dollars",
+      "Memo": "Invoice INV-DEMO-8043",
+      "StubPayee": "Cedar Demo Services",
+      "StubInvoiceNumber": "INV-DEMO-8043",
+      "StubAmount": "$1,275.40"
+    }
+  },
+  {
+    "JobId": "demo-batch-0001045",
+    "PrintEnabled": true,
+    "PrintCheck": false,
+    "PrintCopies": true,
+    "CopyCount": 3,
+    "TemplatePdfPath": "business-check-template.pdf",
+    "CheckPrinter": "\\\\server\\check-printer",
+    "CopyPrinter": "\\\\server\\copy-printer",
+    "ReprintAcknowledged": false,
+    "ProfileId": "demo-letter",
+    "MicrLine": "O0001045O T000000000T O0000000000O",
+    "MergeFields": {
+      "IssueDate": "12/13/2026",
+      "CheckNumber": "0001045",
+      "PayeeName": "Lakeside Demo Parts",
+      "AmountNumeric": "$1,275.40",
+      "AmountInWords": "One thousand two hundred seventy-five and 40/100 dollars",
+      "Memo": "Invoice INV-DEMO-8044",
+      "StubPayee": "Lakeside Demo Parts",
+      "StubInvoiceNumber": "INV-DEMO-8044",
+      "StubAmount": "$1,275.40"
+    }
+  },
+  {
+    "JobId": "demo-batch-0001046",
+    "PrintEnabled": false,
+    "PrintCheck": true,
+    "PrintCopies": true,
+    "CopyCount": 1,
+    "TemplatePdfPath": "business-check-template.pdf",
+    "CheckPrinter": "\\\\server\\check-printer",
+    "CopyPrinter": "\\\\server\\copy-printer",
+    "ReprintAcknowledged": false,
+    "ProfileId": "demo-letter",
+    "MicrLine": "O0001046O T000000000T O0000000000O",
+    "MergeFields": {
+      "IssueDate": "12/13/2026",
+      "CheckNumber": "0001046",
+      "PayeeName": "Parkview Demo Tools",
+      "AmountNumeric": "$1,275.40",
+      "AmountInWords": "One thousand two hundred seventy-five and 40/100 dollars",
+      "Memo": "Invoice INV-DEMO-8045",
+      "StubPayee": "Parkview Demo Tools",
+      "StubInvoiceNumber": "INV-DEMO-8045",
+      "StubAmount": "$1,275.40"
+    }
+  }
+]

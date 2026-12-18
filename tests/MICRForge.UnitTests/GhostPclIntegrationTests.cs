@@ -39,9 +39,9 @@ namespace MICRForge.UnitTests
                     logo.Save(assetPath, ImageFormat.Png);
                 }
 
-                var profile = new PrinterProfile { Id = "ghostpcl-test", PageWidthMils = 8500, PageHeightMils = 11000, RasterDpi = 600 };
+                var profile = new PrinterProfile { Id = "ghostpcl-test", PageWidthTwips = 12240, PageHeightTwips = 15840, RasterDpi = 600 };
                 var engine = new MicrForgeEngine(new Pcl5eRenderer());
-                var data = "x:500,y:500,image:logo.png,w:1500,h:600|x:1500,y:1500,text:MICRForge";
+                var data = "x:720,y:720,image:logo.png,w:2160,h:864|x:2160,y:2160,text:MICRForge";
                 var pclPath = Path.Combine(directory, "job.pcl");
                 File.WriteAllBytes(pclPath, engine.RenderPcl(data, profile, directory));
 

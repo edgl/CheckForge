@@ -7,10 +7,12 @@
 	<LangVersion>latest</LangVersion>
   </PropertyGroup>
   <ItemGroup>
+	<Content Include="..\..\THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" Link="THIRD-PARTY-NOTICES.txt" />
 	<ProjectReference Include="..\MICRForge.Core\MICRForge.Core.csproj" />
+	<ProjectReference Include="..\MICRForge.Pdf\MICRForge.Pdf.csproj" />
 	<ProjectReference Include="..\MICRForge.Pcl\MICRForge.Pcl.csproj" />
 	<ProjectReference Include="..\MICRForge.Printers\MICRForge.Printers.csproj" />
 	<Reference Include="System.Runtime.Serialization" />
-	  <Reference Include="System.Web.Extensions" />
+	<Reference Include="System.Web.Extensions" />
   </ItemGroup>
 </Project>

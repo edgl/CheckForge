@@ -1,0 +1,43 @@
+Default Windows distribution
+
+PDFsharp-GDI 6.2.4, Copyright (c) 2026 empira
+Microsoft.Extensions, Microsoft.Bcl and System support assemblies
+The MIT License (MIT)
+
+Copyright (c) .NET Foundation and Contributors
+
+All rights reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+Optional Java distribution only
+
+Apache PDFBox 3.0.8 and its dependencies
+Copyright The Apache Software Foundation
+Licensed under the Apache License, Version 2.0.
+License text: https://www.apache.org/licenses/LICENSE-2.0
+The shaded PDFBox bridge JAR contains the applicable dependency license and notice resources.
+
+Eclipse Temurin OpenJDK 17.0.21.1+2 (Windows x64 JRE)
+The runtime distribution includes its own legal notices in the pdfbox-runtime\legal directory.
+Project and license information: https://adoptium.net/temurin/
+
+This file is provided for distribution notice purposes. Preserve it and the bundled runtime's
+legal directory when redistributing MICRForge.

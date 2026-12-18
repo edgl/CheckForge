@@ -2,6 +2,10 @@
 # Set default behavior to automatically normalize line endings.
 ###############################################################################
 * text=auto
+# Preserve the exact bytes used by the qualified template and font hashes.
+*.pdf binary
+*.ttf binary
+examples/assets/micr-encoding/!license.txt binary
 
 ###############################################################################
 # Set default behavior for command prompt diff.

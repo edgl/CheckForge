@@ -22,9 +22,9 @@ namespace MICRForge.Pcl
             if (fontId <= 0 || fontId > 32767)
                 throw new ArgumentOutOfRangeException(nameof(fontId));
             if (downloadCommands == null || downloadCommands.Length == 0)
-                throw new ArgumentException("Verified font download commands are required.", nameof(downloadCommands));
+                throw new ArgumentException("MICR font download commands are required.", nameof(downloadCommands));
             if (symbolMap == null || symbolMap.Count == 0)
-                throw new ArgumentException("A vendor-verified symbol map is required.", nameof(symbolMap));
+                throw new ArgumentException("A MICR symbol map is required.", nameof(symbolMap));
             FontId = fontId;
             DownloadCommands = (byte[])downloadCommands.Clone();
             SymbolMap = symbolMap;
@@ -44,13 +44,12 @@ namespace MICRForge.Pcl
             if (!profile.ApprovedForProduction || string.IsNullOrWhiteSpace(profile.MicrProfileId) ||
                 string.Equals(profile.MicrProfileId, "DEVELOPMENT-ONLY", StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException("MICR output requires an explicitly approved production MICR profile.");
-            var extension = Path.GetExtension(profile.MicrFontFile);
-            if (string.Equals(extension, ".ttf", StringComparison.OrdinalIgnoreCase) ||
-                string.Equals(extension, ".otf", StringComparison.OrdinalIgnoreCase))
-                throw new InvalidOperationException("A generic TrueType/OpenType font is not a PCL soft-font download file.");
             if (string.IsNullOrWhiteSpace(profile.MicrFontFile) || !File.Exists(profile.MicrFontFile))
-                throw new InvalidOperationException("A licensed PCL E-13B soft-font file must be supplied in the profile.");
-            if (new FileInfo(profile.MicrFontFile).Length > 10 * 1024 * 1024)
+                throw new InvalidOperationException("A MICR font file must be supplied in the profile.");
+            var fontFile = new FileInfo(profile.MicrFontFile);
+            if (fontFile.Length == 0)
+                throw new InvalidOperationException("The configured MICR font file is empty.");
+            if (fontFile.Length > 10 * 1024 * 1024)
                 throw new InvalidOperationException("MICR soft-font files must not exceed 10 MB.");
         }
     }

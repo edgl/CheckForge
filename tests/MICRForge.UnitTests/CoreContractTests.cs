@@ -12,7 +12,7 @@ namespace MICRForge.UnitTests
         [Fact]
         public void ParsesTextWithCommaAndPreservesPayload()
         {
-            var elements = parser.Parse("x:1500,y:3500,size:11,text:$1,250.00");
+            var elements = parser.Parse("x:2160,y:5040,size:11,text:$1,250.00");
             var text = Assert.IsType<TextElement>(Assert.Single(elements));
             Assert.Equal("$1,250.00", text.Text);
             Assert.Equal(11m, text.SizePoints);
@@ -21,12 +21,12 @@ namespace MICRForge.UnitTests
         [Fact]
         public void ParsesMultipleKindsAndImageOptionsAfterPayload()
         {
-            var elements = parser.Parse("x:0,y:0,text:First|x:500,y:500,image:logo.png,w:1500,h:600|x:1200,y:9900,micr:{T}021000021");
+            var elements = parser.Parse("x:0,y:0,text:First|x:720,y:720,image:logo.png,w:2160,h:864|x:1728,y:14256,micr:{T}021000021");
             Assert.Equal(3, elements.Count);
             Assert.IsType<TextElement>(elements[0]);
             var image = Assert.IsType<ImageElement>(elements[1]);
-            Assert.Equal(1500, image.WidthMils);
-            Assert.Equal(600, image.HeightMils);
+            Assert.Equal(2160, image.WidthTwips);
+            Assert.Equal(864, image.HeightTwips);
             Assert.IsType<MicrElement>(elements[2]);
         }
 
@@ -68,21 +68,30 @@ namespace MICRForge.UnitTests
         }
 
         [Theory]
-        [InlineData(1000, 300, 300)]
-        [InlineData(1, 600, 1)]
-        [InlineData(-1, 600, -1)]
-        public void ConvertsMilsToDotsWithDeterministicRounding(int mils, int dpi, int expected)
+        [InlineData(1440, 600, 600)]
+        [InlineData(2, 600, 1)]
+        [InlineData(-2, 600, -1)]
+        public void ConvertsTwipsToDotsWithDeterministicRounding(int twips, int dpi, int expected)
         {
-            Assert.Equal(expected, CoordinateConverter.MilsToDots(mils, dpi));
+            Assert.Equal(expected, CoordinateConverter.TwipsToDots(twips, dpi));
+        }
+
+        [Theory]
+        [InlineData(1440, 300)]
+        [InlineData(4, 1)]
+        [InlineData(-4, -1)]
+        public void ConvertsTwipsToPclUnitsWithDeterministicRounding(int twips, int expected)
+        {
+            Assert.Equal(expected, CoordinateConverter.TwipsToPclUnits(twips));
         }
 
         [Fact]
         public void ValidatesCoordinatesAndImageBounds()
         {
             var profile = ValidProfile();
-            JobValidator.Validate(parser.Parse("x:500,y:500,image:logo.png,w:1500,h:600"), profile);
+            JobValidator.Validate(parser.Parse("x:720,y:720,image:logo.png,w:2160,h:864"), profile);
             Assert.Throws<ArgumentOutOfRangeException>(() => JobValidator.Validate(
-                parser.Parse("x:8000,y:500,image:logo.png,w:1500,h:600"), profile));
+                parser.Parse("x:11520,y:720,image:logo.png,w:2160,h:864"), profile));
             Assert.Throws<ArgumentOutOfRangeException>(() => JobValidator.Validate(
                 parser.Parse("x:-1,y:500,text:outside"), profile));
         }
@@ -110,7 +119,7 @@ namespace MICRForge.UnitTests
 
         private static PrinterProfile ValidProfile()
         {
-            return new PrinterProfile { Id = "test", PageWidthMils = 8500, PageHeightMils = 11000, RasterDpi = 600 };
+            return new PrinterProfile { Id = "test", PageWidthTwips = 12240, PageHeightTwips = 15840, RasterDpi = 600 };
         }
     }
 }

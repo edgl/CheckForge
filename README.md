@@ -1,45 +1,42 @@
 # MICRForge
 
-MICRForge is a .NET Framework 4.8.1 command-line tool and reusable library for generating PCL 5e check-page output from positioned text and image elements. It rasterizes normal text and images in software so output does not depend on printer-resident fonts.
+MICRForge prints business checks from fillable PDFs on Windows. The default .NET Framework 4.8.1 workflow uses PDFsharp-GDI to compose documents and Windows.Data.Pdf to render them. It requires no Java, Office or desktop PDF viewer. The optional Apache PDFBox bridge and legacy PCL 5e engine remain available.
 
-## Build and test
+[Open the illustrated Windows guide](docs/GettingStarted.html) · [Read the Markdown version](docs/GettingStarted.md)
 
-On Windows with the .NET Framework 4.8.1 targeting pack installed:
+## Build and preview
+
+Use a 64-bit Windows development machine with the .NET Framework 4.8.1 targeting pack, a current .NET SDK and Windows SDK 10.0.26100.0 or 10.0.22621.0. For another installed SDK, set the MSBuild property `WindowsMetadataVersion` to its version.
 
 ```powershell
 dotnet build CheckForge.slnx -c Release
-dotnet test tests/MICRForge.UnitTests/MICRForge.UnitTests.csproj -c Release
+dotnet test tests/MICRForge.UnitTests -c Release
+dotnet publish src/MICRForge.Cli -c Release -o artifacts\windows
+.\artifacts\windows\MICRForge.exe --config examples\check-single.example.json --preview-dir artifacts\preview
 ```
 
-GhostPCL is not bundled. See [GhostPCL and visual verification](docs/PrinterQualification.md#ghostpcl-visual-verification) for optional local simulation.
+Use a new preview directory. Both documents are marked VOID. The CLI reads preview profiles from the config's adjacent `pdf-profiles` directory and never contacts a queue in preview mode. See the [example job](examples/check-single.example.json), [demo profile](examples/pdf-profiles/demo-letter.json) and [qualification procedure](docs/BusinessCheckTemplate.md).
 
-## Generate a sample PCL file
+## Batch jobs and copies
 
-The repository includes a synthetic `examples/assets/logo.png`; run from the repository root in PowerShell:
+Set the printers, template and issue date once in [check-job.example.json](examples/check-job.example.json). Its `Payments` array contains three different payees, amounts and copy options. Preview the batch with `.\artifacts\windows\MICRForge.exe --config examples\check-job.example.json --preview-dir artifacts\three-payments`.
 
-```powershell
-.\src\MICRForge.Cli\bin\Release\net481\MICRForge.exe --profile profiles\dev-letter.json --data-file examples\sample-job.txt --assets-dir examples\assets --out sample.pcl
-```
+For a batch built entirely in C#, open the [Visual Studio sample](samples/CheckForgeDemo/CheckForgeDemo.sln) and run with `--batch`. [ProgrammaticBatch.cs](samples/CheckForgeDemo/ProgrammaticBatch.cs) submits three payments in one call. This demo captures six PDFs locally without using a printer.
 
-`--out` only writes a file. It never submits a print job. Use `--data-file` for sensitive or long jobs; `--data` may be visible in process listings and shell history. The sample is synthetic and contains no bank or account data.
+For independent settings, preview the [five-job JSON array](examples/check-batch.example.json) with `MICRForge.exe --config examples/check-batch.example.json --preview-dir artifacts/batch-preview`. Set `PrintEnabled`, `PrintCheck`, `PrintCopies` and `CopyCount` per payment. Repeat the check queue name in `CopyPrinter` for an approved shared printer or use a separate queue. The default remains one original and one VOID copy. See [batch controls and recovery](docs/GettingStarted.md#batch-jobs-and-void-copies).
 
-## CLI
+## Printing
 
-```text
-MICRForge --profile profile.json (--data <text> | --data-file job.txt) (--out file.pcl | --print --printer <queue> --job-id <id> [--reprint-ack] | --validate)
-```
+Deploy the complete published directory. Install approved profiles in a protected `pdf-profiles` directory beside the executable. Submit a trusted job with `MICRForge.exe --config job.json` or `--request-stdin`. Each job requires a unique ID. See the [CLI](docs/CLI.md) and [library guide](docs/LibraryIntegration.md).
 
-See [CLI reference](docs/CLI.md) for parsing syntax, limits, actions, and exit behavior.
+The service flattens ordinary fields once. It creates a separate VOID copy from this body before adding any MICR data to the check. For stock with preprinted MICR, omit both `ProfileId` and `MicrLine` to preserve the unprofiled workflow. Keep all MICR data out of ordinary fields and static artwork.
 
-## Library
+The Windows transport requires a matching sheet and 600 DPI on every enabled queue. It requests one simplex copy, compensates for hardware margins and uses a silent print controller. Use dedicated physical queues that do not prompt for output. Test the exact driver and stock. Investigate uncertain results before acknowledging a reprint. Protect job files, previews, audit records and the spooler.
 
-`MICRForge.Core.dll` exposes `MicrForgeEngine` and typed `PrintElement` APIs. Compose it with `MICRForge.Pcl.dll` for PCL output; `MICRForge.Printers.dll` provides opt-in Windows RAW printing. See [library integration](docs/LibraryIntegration.md).
+The optional PDFBox path uses the two-path library constructor. Build it with a JDK and Maven via `mvn --batch-mode --file java/MICRForge.PdfBoxBridge/pom.xml verify`. The optional `scripts/package-pdfbox.ps1` adds those dependencies to the distribution. The CLI still defaults to Windows. Set `MICRFORGE_JAVA_PATH` and `MICRFORGE_PDFBOX_BRIDGE_JAR` to enable compatibility tests.
 
-## Safety and limitations
+## Legacy PCL output
 
-- This implementation emits a conservative PCL 5e raster stream; it does not implement PCL XL, PDF, or arbitrary printer-language detection.
-- Printer enumeration is informational only. RAW output is guarded by a production-approved PCL5E profile and exact configured queue match; a Windows queue name is not proof of device capability.
- Spooler acceptance is not proof of physical output, and uncertain jobs are never automatically retried. Production submissions require a caller-supplied job ID and persistent audit state; duplicate IDs need an explicit reprint acknowledgment.
-- MICR input tokens are validated, but the default renderer intentionally rejects MICR output. A licensed and vendor-verified PCL E-13B soft-font provider, approved bank-specific renderer/profile, compatible magnetic toner and stock, and physical qualification are required. No font or bank profile is included.
-- GhostPCL can show layout behavior only. Neither simulation nor generated PCL establishes bank approval, magnetic signal quality, printer compatibility, or physical MICR compliance.
-- No check contents are logged by default. Keep data files, image assets, and generated PCL in appropriately protected locations.
+`MICRForge.Core.dll` exposes `MicrForgeEngine` and typed `PrintElement` APIs. Compose it with `MICRForge.Pcl.dll` for PCL output; `MICRForge.Printers.dll` provides opt-in Windows RAW printing. The legacy CLI still supports `--profile`, `--data`, and PCL actions; see the CLI reference.
+
+PCL coordinates, page dimensions and offsets use integer twips (1/1440 inch). The development profile and bundled demo font cannot authorize production PCL MICR output. The default renderer rejects MICR without an approved provider and renderer. Review [printer qualification](docs/PrinterQualification.md) for device and optional GhostPCL tests.

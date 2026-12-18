@@ -15,7 +15,13 @@
   </ItemGroup>
   <ItemGroup>
 	<ProjectReference Include="..\..\src\MICRForge.Core\MICRForge.Core.csproj" />
+	<ProjectReference Include="..\..\src\MICRForge.Pdf\MICRForge.Pdf.csproj" />
+	<ProjectReference Include="..\..\src\MICRForge.Cli\MICRForge.Cli.csproj" />
 	<ProjectReference Include="..\..\src\MICRForge.Pcl\MICRForge.Pcl.csproj" />
-	  <ProjectReference Include="..\..\src\MICRForge.Printers\MICRForge.Printers.csproj" />
+	<ProjectReference Include="..\..\src\MICRForge.Printers\MICRForge.Printers.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Drawing" />
   </ItemGroup>
 </Project>

@@ -32,7 +32,7 @@ namespace MICRForge.Pcl
         public byte[] Render(IReadOnlyList<PrintElement> elements, PrinterProfile profile, string assetsDirectory)
         {
             JobValidator.Validate(elements, profile);
-            if (profile.PageWidthMils != 8500 || profile.PageHeightMils != 11000)
+            if (profile.PageWidthTwips != 12240 || profile.PageHeightTwips != 15840)
                 throw new NotSupportedException("The current PCL page setup supports US Letter only; custom stock requires a qualified page-size backend.");
             if (!string.IsNullOrWhiteSpace(profile.Tray))
                 throw new NotSupportedException("Tray selection is not supported by the current PCL renderer.");
@@ -51,7 +51,7 @@ namespace MICRForge.Pcl
                     if (text != null)
                     {
                         var raster = RenderText(text, profile.RasterDpi);
-                        WriteRaster(output, raster, text.X, text.Y, profile);
+                        WriteRaster(output, raster, text.XTwips, text.YTwips, profile);
                         continue;
                     }
 
@@ -59,7 +59,7 @@ namespace MICRForge.Pcl
                     if (image != null)
                     {
                         var raster = RenderImage(image, assetsDirectory, profile.RasterDpi);
-                        WriteRaster(output, raster, image.X, image.Y, profile);
+                        WriteRaster(output, raster, image.XTwips, image.YTwips, profile);
                         continue;
                     }
 
@@ -69,12 +69,12 @@ namespace MICRForge.Pcl
                         MicrFontPolicy.ValidateProfile(profile);
                         var normalized = MicrTokenParser.ValidateAndNormalize(micr.Value);
                         if (micrFontProvider == null || micrRenderer == null)
-                            throw new NotSupportedException("MICR rendering requires a licensed-font provider and a bank-approved MICR renderer.");
+                            throw new NotSupportedException("MICR rendering requires a MICR font provider and renderer.");
                         if (loadedFont == null)
                         {
                             loadedFont = micrFontProvider.LoadVerifiedFont(profile);
                             if (loadedFont == null)
-                                throw new InvalidOperationException("The configured MICR font provider did not return a verified font.");
+                                throw new InvalidOperationException("The configured MICR font provider did not return a font.");
                             ValidateSymbolMap(normalized, loadedFont);
                             output.Write(loadedFont.DownloadCommands, 0, loadedFont.DownloadCommands.Length);
                         }
@@ -155,8 +155,8 @@ namespace MICRForge.Pcl
             {
                 if ((long)source.Width * source.Height > MaximumDecodedPixels)
                     throw new InvalidOperationException("Decoded image dimensions exceed the memory limit.");
-                var width = CoordinateConverter.MilsToDots(element.WidthMils, dpi);
-                var height = CoordinateConverter.MilsToDots(element.HeightMils, dpi);
+                var width = CoordinateConverter.TwipsToDots(element.WidthTwips, dpi);
+                var height = CoordinateConverter.TwipsToDots(element.HeightTwips, dpi);
                 if (width <= 0 || height <= 0 || (long)width * height > MaximumDecodedPixels)
                     throw new InvalidOperationException("Image output dimensions exceed the raster memory limit.");
                 using (var bitmap = new Bitmap(width, height, PixelFormat.Format24bppRgb))
@@ -205,17 +205,17 @@ namespace MICRForge.Pcl
             }
         }
 
-        private static void WriteRaster(Stream output, BitonalRaster raster, int xMils, int yMils, PrinterProfile profile)
+        private static void WriteRaster(Stream output, BitonalRaster raster, int xTwips, int yTwips, PrinterProfile profile)
         {
-            var x = checked(xMils + profile.OffsetXMils);
-            var y = checked(yMils + profile.OffsetYMils);
-            var widthMils = decimal.Ceiling((decimal)raster.Width * 1000m / profile.RasterDpi);
-            var heightMils = decimal.Ceiling((decimal)raster.Height * 1000m / profile.RasterDpi);
-            if (x < 0 || y < 0 || (long)x + widthMils > profile.PageWidthMils || (long)y + heightMils > profile.PageHeightMils)
+            var x = checked(xTwips + profile.OffsetXTwips);
+            var y = checked(yTwips + profile.OffsetYTwips);
+            var widthTwips = decimal.Ceiling((decimal)raster.Width * 1440m / profile.RasterDpi);
+            var heightTwips = decimal.Ceiling((decimal)raster.Height * 1440m / profile.RasterDpi);
+            if (x < 0 || y < 0 || (long)x + widthTwips > profile.PageWidthTwips || (long)y + heightTwips > profile.PageHeightTwips)
                 throw new InvalidOperationException("Element, including printer calibration offset, extends outside the configured page.");
 
-            WriteAscii(output, "\x1b*p" + CoordinateConverter.MilsToPclUnits(x).ToString(System.Globalization.CultureInfo.InvariantCulture) + "X");
-            WriteAscii(output, "\x1b*p" + CoordinateConverter.MilsToPclUnits(y).ToString(System.Globalization.CultureInfo.InvariantCulture) + "Y");
+            WriteAscii(output, "\x1b*p" + CoordinateConverter.TwipsToPclUnits(x).ToString(System.Globalization.CultureInfo.InvariantCulture) + "X");
+            WriteAscii(output, "\x1b*p" + CoordinateConverter.TwipsToPclUnits(y).ToString(System.Globalization.CultureInfo.InvariantCulture) + "Y");
             WriteAscii(output, "\x1b*r1A");
             WriteAscii(output, "\x1b*r" + raster.Width.ToString(System.Globalization.CultureInfo.InvariantCulture) + "S");
             WriteAscii(output, "\x1b*r" + raster.Height.ToString(System.Globalization.CultureInfo.InvariantCulture) + "T");
@@ -241,7 +241,7 @@ namespace MICRForge.Pcl
                 var length = normalized[index] == '{' ? normalized.IndexOf('}', index) - index + 1 : 1;
                 var symbol = normalized.Substring(index, length);
                 if (!font.SymbolMap.ContainsKey(symbol))
-                    throw new InvalidOperationException("The licensed MICR font provider does not map a required symbol.");
+                    throw new InvalidOperationException("The configured MICR font provider does not map a required symbol.");
                 index += length;
             }
         }

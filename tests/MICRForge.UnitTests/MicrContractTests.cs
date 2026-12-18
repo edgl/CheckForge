@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using MICRForge.Core;
 using MICRForge.Pcl;
 using Xunit;
@@ -41,18 +42,30 @@ namespace MICRForge.UnitTests
             Assert.Throws<InvalidOperationException>(() => MicrFontPolicy.ValidateProfile(profile));
         }
 
-        [Fact]
-        public void GenericTrueTypeFontIsNeverAcceptedAsPclSoftFont()
+        [Theory]
+        [InlineData(".ttf")]
+        [InlineData(".otf")]
+        public void AcceptsTrueTypeAndOpenTypeFontFilesForProviderValidation(string extension)
         {
-            var profile = new PrinterProfile
+            var fontPath = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + extension);
+            try
             {
-                Id = "production",
-                ApprovedForProduction = true,
-                MicrProfileId = "bank-approved-profile",
-                MicrFontFile = "micr.ttf"
-            };
+                File.WriteAllBytes(fontPath, new byte[] { 1, 2, 3 });
+                var profile = new PrinterProfile
+                {
+                    Id = "production",
+                    ApprovedForProduction = true,
+                    MicrProfileId = "bank-approved-profile",
+                    MicrFontFile = fontPath
+                };
 
-            Assert.Throws<InvalidOperationException>(() => MicrFontPolicy.ValidateProfile(profile));
+                MicrFontPolicy.ValidateProfile(profile);
+            }
+            finally
+            {
+                if (File.Exists(fontPath))
+                    File.Delete(fontPath);
+            }
         }
     }
 }

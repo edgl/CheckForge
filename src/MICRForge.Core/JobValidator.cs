@@ -26,15 +26,15 @@ namespace MICRForge.Core
             {
                 if (element == null)
                     throw new ArgumentException("Job contains a null element.", nameof(elements));
-                if (element.X < 0 || element.Y < 0 || element.X >= profile.PageWidthMils || element.Y >= profile.PageHeightMils)
+                if (element.XTwips < 0 || element.YTwips < 0 || element.XTwips >= profile.PageWidthTwips || element.YTwips >= profile.PageHeightTwips)
                     throw new ArgumentOutOfRangeException(nameof(elements), "Element origin lies outside the configured page.");
 
                 var image = element as ImageElement;
                 if (image != null)
                 {
-                    if (image.WidthMils <= 0 || image.HeightMils <= 0 ||
-                        (long)image.X + image.WidthMils > profile.PageWidthMils ||
-                        (long)image.Y + image.HeightMils > profile.PageHeightMils)
+                    if (image.WidthTwips <= 0 || image.HeightTwips <= 0 ||
+                        (long)image.XTwips + image.WidthTwips > profile.PageWidthTwips ||
+                        (long)image.YTwips + image.HeightTwips > profile.PageHeightTwips)
                         throw new ArgumentOutOfRangeException(nameof(elements), "Image extends outside the configured page.");
                     ValidateAssetName(image.AssetName);
                     continue;

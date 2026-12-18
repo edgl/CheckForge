@@ -1,0 +1,95 @@
+%PDF-1.7
+%????
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [5 0 R 6 0 R 7 0 R 8 0 R 9 0 R 10 0 R 11 0 R 12 0 R 13 0 R] /NeedAppearances true /DA (/F1 10 Tf 0 g) /DR << /Font << /F1 14 0 R >> >> >> >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 14 0 R >> >> /Annots [5 0 R 6 0 R 7 0 R 8 0 R 9 0 R 10 0 R 11 0 R 12 0 R 13 0 R] /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 1333  >>
+stream
+0.15 0.27 0.38 rg
+BT /F1 15 Tf 48 765 Td (NORTHWIND DEMO INDUSTRIAL SUPPLY, INC.) Tj ET
+BT /F1 8 Tf 48 748 Td (100 DEMO STREET  |  SAMPLE CITY, ZZ 00000  |  AP@EXAMPLE.INVALID) Tj ET
+1 0 0 rg
+BT /F1 12 Tf 418 733 Td (VOID - DEMO ONLY) Tj ET
+0.10 0.10 0.10 rg
+BT /F1 7 Tf 496 772 Td (CHECK NO.) Tj ET
+BT /F1 8 Tf 48 713 Td (PAY TO THE ORDER OF) Tj ET
+BT /F1 8 Tf 448 713 Td (DATE) Tj ET
+BT /F1 8 Tf 444 672 Td (AMOUNT) Tj ET
+BT /F1 8 Tf 48 644 Td (AMOUNT IN WORDS) Tj ET
+BT /F1 8 Tf 48 609 Td (MEMO / INVOICE REFERENCE) Tj ET
+BT /F1 8 Tf 390 609 Td (AUTHORIZED SIGNATURE  \(SAMPLE ONLY\)) Tj ET
+0.55 0.60 0.64 RG 0.6 w 48 670 m 420 670 l S 444 637 m 568 637 l S 48 620 m 568 620 l S
+0.72 0.74 0.76 RG 0.5 w [3 3] 0 d 18 540 m 594 540 l S [] 0 d
+0.10 0.10 0.10 rg
+BT /F1 10 Tf 48 505 Td (DETACHABLE REMITTANCE ADVICE - VOID WITH CHECK) Tj ET
+BT /F1 8 Tf 48 476 Td (SUPPLIER) Tj ET
+BT /F1 8 Tf 302 476 Td (INVOICE NUMBER) Tj ET
+BT /F1 8 Tf 458 476 Td (PAYMENT AMOUNT) Tj ET
+0.55 0.60 0.64 RG 0.5 w 48 435 m 566 435 l S
+1 0 0 rg
+BT /F1 14 Tf 48 220 Td (VOID - NOT NEGOTIABLE - NO PAYMENT VALUE) Tj ET
+0.25 0.25 0.25 rg
+BT /F1 8 Tf 48 198 Td (SYNTHETIC TEST DATA ONLY. ROUTING AND ACCOUNT NUMBERS ARE INTENTIONALLY INVALID.) Tj ET
+BT /F1 8 Tf 48 180 Td (DO NOT PRESENT TO A BANK OR SEND TO A PRINTER CONNECTED TO LIVE CHECK STOCK.) Tj ET
+
+endstream
+endobj
+5 0 obj
+<< /Type /Annot /Subtype /Widget /FT /Tx /T (IssueDate) /V () /Rect [448 681 568 705] /P 3 0 R /F 4 /DA (/F1 11 Tf 0 g) /Q 2 /Border [0 0 0] /BS << /W 0 >> >>
+endobj
+6 0 obj
+<< /Type /Annot /Subtype /Widget /FT /Tx /T (CheckNumber) /V () /Rect [500 742 568 764] /P 3 0 R /F 4 /DA (/F1 11 Tf 0 g) /Q 2 /Border [0 0 0] /BS << /W 0 >> >>
+endobj
+7 0 obj
+<< /Type /Annot /Subtype /Widget /FT /Tx /T (PayeeName) /V () /Rect [48 674 420 697] /P 3 0 R /F 4 /DA (/F1 12 Tf 0 g) /Q 0 /Border [0 0 0] /BS << /W 0 >> >>
+endobj
+8 0 obj
+<< /Type /Annot /Subtype /Widget /FT /Tx /T (AmountNumeric) /V () /Rect [444 640 568 665] /P 3 0 R /F 4 /DA (/F1 14 Tf 0 g) /Q 2 /Border [0 0 0] /BS << /W 0 >> >>
+endobj
+9 0 obj
+<< /Type /Annot /Subtype /Widget /FT /Tx /T (AmountInWords) /V () /Rect [48 620 568 638] /P 3 0 R /F 4 /DA (/F1 10 Tf 0 g) /Q 0 /Border [0 0 0] /BS << /W 0 >> >>
+endobj
+10 0 obj
+<< /Type /Annot /Subtype /Widget /FT /Tx /T (Memo) /V () /Rect [48 586 315 606] /P 3 0 R /F 4 /DA (/F1 9 Tf 0 g) /Q 0 /Border [0 0 0] /BS << /W 0 >> >>
+endobj
+11 0 obj
+<< /Type /Annot /Subtype /Widget /FT /Tx /T (StubPayee) /V () /Rect [48 439 294 461] /P 3 0 R /F 4 /DA (/F1 9 Tf 0 g) /Q 0 /Border [0 0 0] /BS << /W 0 >> >>
+endobj
+12 0 obj
+<< /Type /Annot /Subtype /Widget /FT /Tx /T (StubInvoiceNumber) /V () /Rect [302 439 446 461] /P 3 0 R /F 4 /DA (/F1 9 Tf 0 g) /Q 0 /Border [0 0 0] /BS << /W 0 >> >>
+endobj
+13 0 obj
+<< /Type /Annot /Subtype /Widget /FT /Tx /T (StubAmount) /V () /Rect [458 439 566 461] /P 3 0 R /F 4 /DA (/F1 10 Tf 0 g) /Q 2 /Border [0 0 0] /BS << /W 0 >> >>
+endobj
+14 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 15
+0000000000 65535 f 
+0000000015 00000 n 
+0000000223 00000 n 
+0000000280 00000 n 
+0000000475 00000 n 
+0000001861 00000 n 
+0000002035 00000 n 
+0000002211 00000 n 
+0000002384 00000 n 
+0000002562 00000 n 
+0000002739 00000 n 
+0000002907 00000 n 
+0000003080 00000 n 
+0000003262 00000 n 
+0000003438 00000 n 
+trailer
+<< /Size 15 /Root 1 0 R >>
+startxref
+3509
+%%EOF

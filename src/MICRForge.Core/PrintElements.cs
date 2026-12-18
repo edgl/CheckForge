@@ -4,20 +4,20 @@ namespace MICRForge.Core
 {
     public abstract class PrintElement
     {
-        protected PrintElement(int x, int y)
+        protected PrintElement(int xTwips, int yTwips)
         {
-            X = x;
-            Y = y;
+            XTwips = xTwips;
+            YTwips = yTwips;
         }
 
-        public int X { get; private set; }
-        public int Y { get; private set; }
+        public int XTwips { get; private set; }
+        public int YTwips { get; private set; }
     }
 
     public sealed class TextElement : PrintElement
     {
-        public TextElement(int x, int y, string text, decimal sizePoints = 10m, string font = "Arial")
-            : base(x, y)
+        public TextElement(int xTwips, int yTwips, string text, decimal sizePoints = 10m, string font = "Arial")
+            : base(xTwips, yTwips)
         {
             Text = text ?? throw new ArgumentNullException(nameof(text));
             SizePoints = sizePoints;
@@ -31,23 +31,23 @@ namespace MICRForge.Core
 
     public sealed class ImageElement : PrintElement
     {
-        public ImageElement(int x, int y, string assetName, int widthMils, int heightMils)
-            : base(x, y)
+        public ImageElement(int xTwips, int yTwips, string assetName, int widthTwips, int heightTwips)
+            : base(xTwips, yTwips)
         {
             AssetName = assetName ?? throw new ArgumentNullException(nameof(assetName));
-            WidthMils = widthMils;
-            HeightMils = heightMils;
+            WidthTwips = widthTwips;
+            HeightTwips = heightTwips;
         }
 
         public string AssetName { get; private set; }
-        public int WidthMils { get; private set; }
-        public int HeightMils { get; private set; }
+        public int WidthTwips { get; private set; }
+        public int HeightTwips { get; private set; }
     }
 
     public sealed class MicrElement : PrintElement
     {
-        public MicrElement(int x, int y, string value)
-            : base(x, y)
+        public MicrElement(int xTwips, int yTwips, string value)
+            : base(xTwips, yTwips)
         {
             Value = value ?? throw new ArgumentNullException(nameof(value));
         }

@@ -21,7 +21,7 @@ Build a production-oriented but small, well-tested C# solution called **MICRForg
 3. Text elements, image elements, and MICR elements with precise coordinate handling.
 4. PCL 5/5e generation using a conservative command subset, saved to `.pcl` for testing.
 5. Rasterization of normal text and images into PCL-compatible graphics to avoid reliance on arbitrary printer-resident fonts.
-6. An adapter for an externally supplied **licensed PCL E-13B soft font** (do not invent/reconstruct a MICR font, download a proprietary font without a license, or substitute an ordinary font).
+6. An adapter for a supplied PCL E-13B font asset (do not invent/reconstruct a MICR font or substitute an ordinary font; preserve any distribution terms that accompany the font).
 7. Raw Windows spooler transport for approved PCL-compatible printers only.
 8. Printer profiles, position calibration offsets, careful validation, useful errors, and no automatic retry of check jobs.
 9. GhostPCL simulation tests and parser/unit tests.
@@ -38,12 +38,12 @@ Not all laser printers understand PCL. If a device cannot be positively identifi
 
 ## 3. Coordinate model
 
-- All `x`, `y`, `w`, `h` values are **integer mils** (1 mil = 0.001 inch).
+- All `x`, `y`, `w`, `h`, profile page dimensions, and calibration offsets are **integer twips** (1 twip = 1/1440 inch).
 - Origin `(0,0)` is the **top-left of the physical page**, not the device's imageable area.
 - X increases rightward; Y increases downward.
 - Text/image `x,y` refers to the top-left of the element's layout box. If a PCL command uses a character baseline or a different origin, convert internally.
 - Size and printer-profile page dimensions use the same units.
-- Default page: US Letter, `8500 × 11000` mils; override via an explicit, validated printer/profile configuration for custom check stock.
+- Default page: US Letter, `12240 × 15840` twips; override via an explicit, validated printer/profile configuration for custom check stock.
 - Scale is **always 100%**; never auto-fit page contents.
 - PCL coordinate conversion is deterministic and explicitly rounded. Do not convert to screen pixels. The 600/1200-DPI raster setting affects raster resolution, not physical element coordinates.
 - Apply per-printer X/Y calibration offsets only inside the renderer; never mutate input coordinates.
@@ -56,13 +56,13 @@ Not all laser printers understand PCL. If a device cannot be positively identifi
 **Windows CMD:**
 
 ```cmd
-MICRForge.exe --profile profiles\dev-letter.json --out check.pcl --data "x:1500,y:3500,text:John Smith|x:6000,y:3500,text:$1,250.00|x:500,y:500,image:logo.png,w:1500,h:600"
+MICRForge.exe --profile profiles\dev-letter.json --out check.pcl --data "x:2160,y:5040,text:John Smith|x:8640,y:5040,text:$1,250.00|x:720,y:720,image:logo.png,w:2160,h:864"
 ```
 
 **PowerShell:** use **single quotes** around `--data` so `$` is not expanded.
 
 ```powershell
-.\MICRForge.exe --profile profiles\dev-letter.json --out check.pcl --data 'x:1500,y:3500,text:John Smith|x:6000,y:3500,text:$1,250.00|x:500,y:500,image:logo.png,w:1500,h:600'
+.\MICRForge.exe --profile profiles\dev-letter.json --out check.pcl --data 'x:2160,y:5040,text:John Smith|x:8640,y:5040,text:$1,250.00|x:720,y:720,image:logo.png,w:2160,h:864'
 ```
 
 ### Supported element forms
@@ -75,10 +75,10 @@ MICRForge.exe --profile profiles\dev-letter.json --out check.pcl --data "x:1500,
 Examples:
 
 ```text
-x:1500,y:3500,text:John Smith
-x:6000,y:3500,size:11,text:$1,250.00
-x:500,y:500,image:logo.png,w:1500,h:600
-x:1200,y:9900,micr:{T}021000021{T}{O}123456789{O}000123
+x:2160,y:5040,text:John Smith
+x:8640,y:5040,size:11,text:$1,250.00
+x:720,y:720,image:logo.png,w:2160,h:864
+x:1728,y:14256,micr:{T}021000021{T}{O}123456789{O}000123
 ```
 
 **Important:** MICR example is synthetic and **not an approved bank MICR format**. Actual printing is permitted only with a validated bank/profile definition.
@@ -87,7 +87,7 @@ x:1200,y:9900,micr:{T}021000021{T}{O}123456789{O}000123
 
 1. `|` separates elements. Each element has exactly one payload field: `text`, `image`, or `micr`. `text` and `micr` must be last; for `image`, `w` and `h` may follow the image filename for backward compatibility with the customer's preferred example.
 2. Only recognize exact ASCII field labels `x:`, `y:`, `w:`, `h:`, `size:`, `font:`, `text:`, `image:`, `micr:` (case-insensitive names are acceptable if consistent).
-3. `x` and `y` are required, signed integer mil values. Positive `w` and `h` are required for images. Reject duplicate/unknown keys and out-of-range numbers.
+3. `x` and `y` are required, signed integer twip values. Positive `w` and `h` are required for images. Reject duplicate/unknown keys and out-of-range numbers.
 4. `text:` or `micr:` must be last; everything after that marker is its value, so commas within `text` are legal (`$1,250.00`). For `image:` followed by `,w:` and `,h:`, parse known trailing numeric fields, and require commas within image filenames to be percent-encoded (`%2C`). Do not naively split ordinary text on every comma.
 5. Split the raw string on literal `|` **before decoding** values. Within payloads, support percent-encoding: `%7C` for `|`, `%25` for `%`, `%2C` optionally for comma. Decode exactly once using UTF-8; reject invalid percent-encoding and invalid Unicode where practical. Do not treat `+` as a space.
 6. Reject raw pipe, raw CR/LF, empty required payloads, malformed elements, invalid sizes, and any element extending outside page boundaries. For v1, multiline text is unsupported. Do not silently clip or reflow check fields.
@@ -115,11 +115,11 @@ One action is required: `--out`, `--print`, or `--validate`. Never print merely 
 
 ## 5. MICR input rules
 
-- `{T}` = transit symbol, `{O}` = on-us, `{A}` = amount, `{D}` = dash (these are **input tokens**, not bytes/characters assumed by the printer). The engine maps tokens to the vendor's **licensed, verified E-13B PCL soft font** encoding.
+- `{T}` = transit symbol, `{O}` = on-us, `{A}` = amount, `{D}` = dash (these are **input tokens**, not bytes/characters assumed by the printer). The engine maps tokens to the configured E-13B PCL soft-font encoding.
 - A `micr:` payload is a *symbolic MICR layout string*. It must be checked against an **approved MICR profile** for the relevant bank/check format before production printing.
 - The software must **not** assume any universal sequence of routing/account/check fields, or that an arbitrary `x,y` is acceptable. Store MICR bounding/anchor expectations and character spacing in the approved profile; reject out-of-tolerance positions rather than silently moving them.
 - MICR cannot be resized, kerned, font-substituted, bolded, anti-aliased, or rendered using the ordinary text pipeline.
-- Font files are provided by the licensee and configured in the profile. Validate that a font file is present and is in the expected PCL soft-font representation. A generic `.ttf` is **not** automatically a PCL font-download file.
+- Font files are configured in the profile. TTF/OTF files may pass profile file validation, but they are not PCL soft-font downloads. The configured `IMicrFontProvider` must convert them into a usable PCL E-13B soft-font command stream and symbol map; extension alone never establishes compatibility.
 - Implement `IMicrFontProvider` and `IMicrRenderer`: load/validate font file, select non-conflicting font ID, emit correct PCL soft-font download commands and binary data, map symbols, position and render line.
 - Download/reselect the font per job as needed. Verify ordering of PCL resets versus font download so the font is not inadvertently discarded.
 - The final physical printer must have compatible magnetic MICR toner and approved stock. Simulation proves **layout logic only**, not magnetic or physical compliance.
@@ -157,20 +157,20 @@ Example **development-only** profile:
 {
   "id": "dev-letter",
   "language": "PCL5E",
-  "pageWidthMils": 8500,
-  "pageHeightMils": 11000,
+  "pageWidthTwips": 12240,
+  "pageHeightTwips": 15840,
   "rasterDpi": 600,
-  "offsetXMils": 0,
-  "offsetYMils": 0,
+  "offsetXTwips": 0,
+  "offsetYTwips": 0,
   "approvedForProduction": false,
-  "micrFontFile": "assets/licensed-e13b-softfont.pcl",
+  "micrFontFile": "assets/micr-encoding/micrenc.ttf",
   "micrProfileId": "DEVELOPMENT-ONLY"
 }
 ```
 
 The `DEVELOPMENT-ONLY` profile must not authorize production check printing. Normal text/image test jobs can be rendered without a MICR font; requests containing MICR require a valid supplied font and profile. Tests may use mock/fixture soft-font binary assets strictly for parser/command-stream tests, without claiming to validate E-13B shapes.
 
-Do not ship bank account details, signatures, or a commercial MICR font in source control. Do not log check content, dump raw payloads, or retain temporary check images without an explicit secure debug option. For production, support a caller-supplied job ID and audit state; block accidental duplicate submission or require an explicit reprint acknowledgement. Avoid auto-retries after ambiguous spooler failures.
+Do not ship bank account details or signatures in source control. Include font distribution terms whenever an asset is redistributed. Do not log check content, dump raw payloads, or retain temporary check images without an explicit secure debug option. For production, support a caller-supplied job ID and audit state; block accidental duplicate submission or require an explicit reprint acknowledgement. Avoid auto-retries after ambiguous spooler failures.
 
 ## 10. Solution layout
 
@@ -215,7 +215,7 @@ Provide an overload accepting typed `IReadOnlyList<PrintElement>` so a .NET cons
 
 - One and multiple `|`-separated elements; valid text, image, and MICR kinds.
 - Comma-containing text (`$1,250.00`), percent-encoded literal pipe (`A%7CB`), percent literal (`%25`), UTF-8 names, empty and malformed inputs.
-- Correct numeric mil-to-PCL conversion, including origin, negative/out-of-bounds coordinates, `w`/`h` validity, different page sizes, nonzero calibration offsets.
+- Correct numeric twip-to-PCL conversion, including origin, negative/out-of-bounds coordinates, `w`/`h` validity, different page sizes, nonzero calibration offsets.
 - Preserve text payload exactly, except documented decoding; do not split inside values.
 - Image loading, aspect-ratio preservation, raster dimensions, 1-bit conversion, oversized/untrusted/missing files.
 - Font-not-found failure, invalid font mapping, token validation, MICR profile validation, PCL font download block construction.
@@ -239,7 +239,7 @@ The agent must deliver:
 2. Running the example command outputs a valid `.pcl` file containing text and logo in the requested positions.
 3. The same job can be submitted through the DLL to the PCL renderer, yielding identical PCL bytes.
 4. GhostPCL can render at least one sample `.pcl` page to a preview image with correctly placed text and logo.
-5. MICR support is clearly separated, produces a tested soft-font download/selection command stream **when a legitimate font asset is supplied**, and fails safely otherwise.
+5. MICR support is clearly separated, produces a tested soft-font download/selection command stream **when a compatible font asset is supplied**, and fails safely otherwise.
 6. Physical printing only occurs with `--print`, an explicitly approved printer profile, and successful validation. Print-dialog scaling is never exposed in the normal workflow.
 7. Unit tests cover the parsing contract, images, positioning, MICR failure paths, profile safety, and transport error handling.
 8. README includes installation/build commands, CLI help, sample data, how to integrate the DLL, how to run GhostPCL, current limitations, and the steps required for real MICR qualification.

@@ -1,0 +1,20 @@
+{
+  "TemplatePdfPath": "business-check-template.pdf",
+  "CheckPrinter": "\\\\server\\check-printer",
+  "CopyPrinter": "\\\\server\\copy-printer",
+  "JobId": "replace-with-a-unique-job-id",
+  "ReprintAcknowledged": false,
+  "ProfileId": "demo-letter",
+  "MicrLine": "O0001042O T000000000T O0000000000O",
+  "MergeFields": {
+    "IssueDate": "12/13/2026",
+    "CheckNumber": "0001042",
+    "PayeeName": "Northwind Demo Supplier LLC",
+    "AmountNumeric": "$1,275.40",
+    "AmountInWords": "One thousand two hundred seventy-five and 40/100 dollars",
+    "Memo": "Invoice INV-DEMO-8041",
+    "StubPayee": "Northwind Demo Supplier LLC",
+    "StubInvoiceNumber": "INV-DEMO-8041",
+    "StubAmount": "$1,275.40"
+  }
+}

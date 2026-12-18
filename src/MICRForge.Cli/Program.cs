@@ -6,6 +6,7 @@ using System.Web.Script.Serialization;
 using MICRForge.Core;
 using MICRForge.Pcl;
 using MICRForge.Printers;
+using MICRForge.Pdf;
 
 namespace MICRForge.Cli
 {
@@ -13,8 +14,15 @@ namespace MICRForge.Cli
     {
         private static int Main(string[] args)
         {
+            if (PdfCommandLineOptions.IsPdfWorkflow(args))
+                return PdfProgram.Run(args);
+            return LegacyMain(args);
+        }
+
+        private static int LegacyMain(string[] args)
+        {
             Options options;
-            try 
+            try
             {
                 options = Options.Parse(args);
             }
@@ -210,7 +218,12 @@ namespace MICRForge.Cli
 
         private static void PrintUsage()
         {
-            Console.WriteLine("MICRForge --profile profile.json (--data <text> | --data-file job.txt) (--out file.pcl | --print --printer <queue> --job-id <id> [--reprint-ack] | --validate)");
+            Console.WriteLine("PDF batches: --config accepts one job or a JSON array. Use --no-print, --no-check, --no-copies or --copy-count 0..99 in parameter mode.");
+            Console.WriteLine("PDF preview: MICRForge --config job.json --preview-dir folder (no printing)");
+            Console.WriteLine("PDF check printing: MICRForge --config job.json | --request-stdin | --template file.pdf --check-printer <queue> --copy-printer <queue> --job-id <id> --field name=value");
+            Console.WriteLine("  --template-stdin      Read the PDF template from standard input");
+            Console.WriteLine("  --help                Show this help");
+            Console.WriteLine("Legacy PCL mode: MICRForge --profile profile.json (--data <text> | --data-file job.txt) (--out file.pcl | --print --printer <queue> --job-id <id> [--reprint-ack] | --validate)");
             Console.WriteLine("  --assets-dir path   Root for referenced PNG/JPEG assets");
             Console.WriteLine("  --list-printers     List installed queues (informational only)");
             Console.WriteLine("  --help              Show this help");

@@ -11,7 +11,17 @@ namespace MICRForge.Printers
         void Record(string jobId, string status, uint spoolerJobId);
     }
 
-    public sealed class FilePrintAuditStore : IPrintAuditStore
+    public interface IPrintAuditPreflight
+    {
+        void EnsureAvailable(string jobId, bool reprintAcknowledged);
+    }
+
+    public interface IPrintOutputAudit
+    {
+        void RecordOutput(string jobId, string status, int copyNumber);
+    }
+
+    public sealed class FilePrintAuditStore : IPrintAuditStore, IPrintAuditPreflight, IPrintOutputAudit
     {
         private readonly string directory;
 
@@ -20,6 +30,14 @@ namespace MICRForge.Printers
             if (string.IsNullOrWhiteSpace(directory))
                 throw new ArgumentException("Audit directory is required.", nameof(directory));
             this.directory = Path.GetFullPath(directory);
+        }
+
+        // Read-only batch preflight. Register still reserves each ID atomically before submission.
+        public void EnsureAvailable(string jobId, bool reprintAcknowledged)
+        {
+            ValidateJobId(jobId);
+            if (!reprintAcknowledged && File.Exists(GetPath(jobId)))
+                throw new InvalidOperationException("This job ID already has a spool attempt; explicit reprint acknowledgment is required.");
         }
 
         public void Register(string jobId, bool reprintAcknowledged)
@@ -44,7 +62,13 @@ namespace MICRForge.Printers
             }
         }
 
-        public void Record(string jobId, string status, uint spoolerJobId)
+        public void Record(string jobId, string status, uint spoolerJobId) =>
+            RecordEntry(jobId, status, spoolerJobId, "");
+
+        public void RecordOutput(string jobId, string status, int copyNumber) =>
+            RecordEntry(jobId, status, 0, copyNumber == 0 ? "\tOriginal" : "\tVoidCopy-" + copyNumber);
+
+        private void RecordEntry(string jobId, string status, uint spoolerJobId, string output)
         {
             ValidateJobId(jobId);
             if (status != "SpoolSubmitted" && status != "Failed" && status != "Ambiguous")
@@ -52,7 +76,7 @@ namespace MICRForge.Printers
             var path = GetPath(jobId);
             if (!File.Exists(path))
                 throw new InvalidOperationException("The job ID was not registered before submission.");
-            Append(path, Hash(jobId) + "\t" + status + "\t" + spoolerJobId.ToString(System.Globalization.CultureInfo.InvariantCulture) + "\t" + DateTime.UtcNow.ToString("o", System.Globalization.CultureInfo.InvariantCulture) + Environment.NewLine);
+            Append(path, Hash(jobId) + "\t" + status + "\t" + spoolerJobId.ToString(System.Globalization.CultureInfo.InvariantCulture) + "\t" + DateTime.UtcNow.ToString("o", System.Globalization.CultureInfo.InvariantCulture) + output + Environment.NewLine);
         }
 
         private string GetPath(string jobId)
